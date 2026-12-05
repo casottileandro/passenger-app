@@ -1,4 +1,4 @@
-import { accountText, authText, bookingText, chatText, placesText, resolveLocale, rideText, savedPlaceText, sharedText, tripsText } from '../src/i18n';
+import { accountText, authText, bookingText, chatText, fareLineText, placesText, resolveLocale, rideText, savedPlaceText, sharedText, tripsText } from '../src/i18n';
 
 describe('Passenger Portuguese copy', () => {
     it('selects Brazilian Portuguese for Portuguese phone locales', () => {
@@ -38,5 +38,13 @@ describe('Passenger Portuguese copy', () => {
         expect(sharedText('yourDriver', {}, 'pt-BR')).toBe('Seu motorista');
         expect(sharedText('addressNotFound', {}, 'pt-BR')).toContain('Inclua a cidade');
         expect(sharedText('quoteExpired', {}, 'pt-BR')).toBe('Essa opção não está mais disponível. Escolha outra.');
+    });
+
+    it('translates known fare lines without changing operator descriptions', () => {
+        expect(fareLineText('Base Fee', 'BASE_FEE', 'pt-BR')).toBe('Tarifa base');
+        // FleetOps can mark a service fee with BASE_FEE, so its description takes priority.
+        expect(fareLineText('Service Fee', 'BASE_FEE', 'pt-BR')).toBe('Tarifa do serviço');
+        expect(fareLineText('My custom fee', 'BASE_FEE', 'pt-BR')).toBe('My custom fee');
+        expect(fareLineText(null, 'PEAK_HOUR_FEE', 'pt-BR')).toBe('Adicional de horário de pico');
     });
 });
