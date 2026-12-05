@@ -229,6 +229,10 @@ const messages = {
             checkoutDetails: 'This page stands in for your payment provider. No card is charged.',
             pay: 'Pay {total}', decline: 'Decline this payment',
         },
+        fare: {
+            baseFee: 'Base fee', serviceFee: 'Service fee', cashOnDeliveryFee: 'Cash on delivery fee',
+            peakHoursFee: 'Peak hours fee', parcelFee: 'Parcel fee', distance: 'Distance', time: 'Time',
+        },
     },
     'pt-BR': {
         auth: {
@@ -459,6 +463,10 @@ const messages = {
             checkoutDetails: 'Esta página simula o provedor de pagamento. Nenhum cartão será cobrado.',
             pay: 'Pagar {total}', decline: 'Recusar este pagamento',
         },
+        fare: {
+            baseFee: 'Tarifa base', serviceFee: 'Tarifa do serviço', cashOnDeliveryFee: 'Taxa de pagamento na entrega',
+            peakHoursFee: 'Adicional de horário de pico', parcelFee: 'Taxa de encomenda', distance: 'Distância', time: 'Tempo',
+        },
     },
 } as const;
 
@@ -472,6 +480,7 @@ export type PlacesMessage = keyof typeof messages.en.places;
 export type AccountMessage = keyof typeof messages.en.account;
 export type SharedMessage = keyof typeof messages.en.shared;
 export type SampleMessage = keyof typeof messages.en.sample;
+export type FareMessage = keyof typeof messages.en.fare;
 
 export function resolveLocale(deviceLocale: string): Locale {
     return /^pt(?:[-_]|$)/i.test(deviceLocale) ? 'pt-BR' : 'en';
@@ -528,4 +537,16 @@ export function sharedText(key: SharedMessage, values: Record<string, string> = 
 
 export function sampleText(key: SampleMessage, values: Record<string, string> = {}, locale: Locale = deviceLocale()): string {
     return interpolate(messages[locale].sample[key], values);
+}
+
+/** Translate known FleetOps breakdown labels; preserve operator-defined descriptions verbatim. */
+export function fareLineText(details?: string | null, code?: string | null, locale: Locale = deviceLocale()): string {
+    const known: Record<string, FareMessage> = {
+        'base fee': 'baseFee', 'service fee': 'serviceFee', 'cash on delivery fee': 'cashOnDeliveryFee',
+        'peak hours fee': 'peakHoursFee', 'peak hour fee': 'peakHoursFee', 'cod fee': 'cashOnDeliveryFee',
+        'parcel fee': 'parcelFee', distance: 'distance', time: 'time',
+    };
+    const label = details?.trim();
+    const key = label ? known[label.toLowerCase()] : known[(code ?? '').toLowerCase().replaceAll('_', ' ')];
+    return key ? messages[locale].fare[key] : label || code || '';
 }
