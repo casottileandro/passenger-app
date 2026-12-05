@@ -1,7 +1,7 @@
 import Fleetbase from '@fleetbase/sdk';
 import { Platform } from 'react-native';
 import { deviceLocale, sharedText } from '../i18n';
-import { NotConfiguredError } from './errors';
+import { AddressNotFoundError, NotConfiguredError, QuoteExpiredError } from './errors';
 import { currentPosition } from './location';
 import { clearSession, readSession, saveSession, type Session } from './session';
 import type { ChatMessage, Coordinate, Driver, FinalFare, Place, Profile, Quote, Ride, RideService, RideSettings, RideStatus, Trip } from './types';
@@ -417,7 +417,7 @@ export function createFleetbaseService({ host, key, orderConfig = 'passenger', p
             const found = await asRider<PlaceResource[]>((api, options) => api.get('customers/geocode', { query: address }, options));
             const location = toPlace(found[0])?.location;
             if (!location) {
-                throw new Error("We couldn't find that address. Try adding the city.");
+                throw new AddressNotFoundError();
             }
             const body = { name, street1: address, ...location };
             const saved = await asRider<PlaceResource>((api, options) => (id ? api.put(`customers/places/${id}`, body, options) : api.post('customers/places', body, options)));
@@ -453,7 +453,7 @@ export function createFleetbaseService({ host, key, orderConfig = 'passenger', p
             // Previews can't be booked, so the chosen class is priced again as a fare the order can hold.
             const [stored] = (await adapter().get('service-quotes', { pickup: placeParam(from), dropoff: placeParam(to), service: quote.id })) as QuoteResource[];
             if (!stored?.id) {
-                throw new Error('That option is no longer available. Choose another.');
+                throw new QuoteExpiredError();
             }
             const order = await asRider<OrderResource>((api, options) =>
                 api.post('customers/orders', { type: orderConfig, service_quote: stored.id, pickup: placeInput(from), dropoff: placeInput(to), payment_method: payment }, options)
