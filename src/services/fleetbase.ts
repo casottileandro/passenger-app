@@ -1,6 +1,6 @@
 import Fleetbase from '@fleetbase/sdk';
 import { Platform } from 'react-native';
-import { deviceLocale, sharedText } from '../i18n';
+import { deviceLocale, fareLineText, sharedText } from '../i18n';
 import { AddressNotFoundError, NotConfiguredError, QuoteExpiredError } from './errors';
 import { currentPosition } from './location';
 import { clearSession, readSession, saveSession, type Session } from './session';
@@ -166,7 +166,7 @@ const toFare = (order: OrderResource, estimate: string, quote?: QuoteResource): 
     return {
         total: formatMoney(amount, currency),
         estimate,
-        lines: (quote?.items ?? []).map((item) => ({ label: item.details || item.code || '', amount: formatMoney(item.amount, currency) })),
+        lines: (quote?.items ?? []).map((item) => ({ label: fareLineText(item.details, item.code), amount: formatMoney(item.amount, currency) })),
     };
 };
 
