@@ -15,6 +15,7 @@ Este arquivo registra as mudanças do aplicativo de passageiros feitas neste pro
 - Traduzidos lugares, tarifas, veículo, resposta do motorista e página simulada de cartão no modo de demonstração; valores em reais seguem a formatação brasileira.
 - Erros de endereço não encontrado e tarifa indisponível agora têm mensagens específicas em português.
 - Rótulos conhecidos do detalhamento de tarifa do FleetOps são traduzidos, preservando descrições personalizadas da empresa.
+- Documentado o funcionamento atual da tarifa automática e o contrato proposto para preço definido pelo motorista com aceite do passageiro em `docs/PRECIFICACAO.md`.
 - Respostas rápidas do chat são enviadas no idioma exibido ao passageiro.
 - Valores monetários, distâncias e nota do motorista seguem a formatação do idioma do aparelho nas telas de corrida.
 - O aplicativo escolhe o português quando o idioma do aparelho é português; outros idiomas usam inglês.
