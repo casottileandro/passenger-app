@@ -216,6 +216,18 @@ const messages = {
             notAvailable: "This isn't available yet.",
             locationUnavailable: 'Turn on location for this app to set your pickup.',
             notConfigured: 'The service is unavailable. Try again later.',
+            addressNotFound: "We couldn't find that address. Try adding the city.",
+            quoteExpired: 'That option is no longer available. Choose another.',
+        },
+        sample: {
+            station: 'Central Station', stationDetail: 'Station Square',
+            market: 'Riverside Market', marketDetail: '2 Riverside Walk',
+            homeDetail: 'Linden Close', workDetail: 'Quay Road',
+            pickupAddress: '18 Harbour Street', baseFare: 'Base fare',
+            distance: 'Distance', time: 'Time', silverCar: 'Silver Toyota Prius',
+            driverReply: 'Thanks, see you soon.', checkoutTitle: 'Sample checkout',
+            checkoutDetails: 'This page stands in for your payment provider. No card is charged.',
+            pay: 'Pay {total}', decline: 'Decline this payment',
         },
     },
     'pt-BR': {
@@ -434,6 +446,18 @@ const messages = {
             notAvailable: 'Este recurso ainda não está disponível.',
             locationUnavailable: 'Ative a localização do aplicativo para definir o local de embarque.',
             notConfigured: 'O serviço está indisponível. Tente novamente mais tarde.',
+            addressNotFound: 'Não encontramos esse endereço. Inclua a cidade e tente novamente.',
+            quoteExpired: 'Essa opção não está mais disponível. Escolha outra.',
+        },
+        sample: {
+            station: 'Estação Central', stationDetail: 'Praça da Estação',
+            market: 'Mercado da Ribeira', marketDetail: 'Rua da Ribeira, 2',
+            homeDetail: 'Rua das Tílias', workDetail: 'Rua do Cais',
+            pickupAddress: 'Rua do Porto, 18', baseFare: 'Tarifa base',
+            distance: 'Distância', time: 'Tempo', silverCar: 'Toyota Prius prata',
+            driverReply: 'Obrigado, até logo.', checkoutTitle: 'Pagamento de demonstração',
+            checkoutDetails: 'Esta página simula o provedor de pagamento. Nenhum cartão será cobrado.',
+            pay: 'Pagar {total}', decline: 'Recusar este pagamento',
         },
     },
 } as const;
@@ -447,6 +471,7 @@ export type TripsMessage = keyof typeof messages.en.trips;
 export type PlacesMessage = keyof typeof messages.en.places;
 export type AccountMessage = keyof typeof messages.en.account;
 export type SharedMessage = keyof typeof messages.en.shared;
+export type SampleMessage = keyof typeof messages.en.sample;
 
 export function resolveLocale(deviceLocale: string): Locale {
     return /^pt(?:[-_]|$)/i.test(deviceLocale) ? 'pt-BR' : 'en';
@@ -499,4 +524,8 @@ export function accountText(key: AccountMessage, values: Record<string, string> 
 
 export function sharedText(key: SharedMessage, values: Record<string, string> = {}, locale: Locale = deviceLocale()): string {
     return interpolate(messages[locale].shared[key], values);
+}
+
+export function sampleText(key: SampleMessage, values: Record<string, string> = {}, locale: Locale = deviceLocale()): string {
+    return interpolate(messages[locale].sample[key], values);
 }
