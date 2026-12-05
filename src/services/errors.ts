@@ -1,3 +1,5 @@
+import { sharedText } from '../i18n';
+
 export class NotConfiguredError extends Error {
     constructor() {
         super('This app has no Fleetbase server set. Set FLEETBASE_HOST and FLEETBASE_API_KEY in .env.');
@@ -20,7 +22,9 @@ export class LocationUnavailableError extends Error {
 /** What a screen tells the rider. Only network and server failures use the screen's own wording. */
 export const failureText = (cause: unknown, fallback: string) => {
     if (cause instanceof NotConnectedError) {
-        return "This isn't available yet.";
+        return sharedText('notAvailable');
     }
-    return cause instanceof LocationUnavailableError || cause instanceof NotConfiguredError ? cause.message : fallback;
+    if (cause instanceof LocationUnavailableError) return sharedText('locationUnavailable');
+    if (cause instanceof NotConfiguredError) return sharedText('notConfigured');
+    return fallback;
 };
