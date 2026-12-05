@@ -36,5 +36,7 @@ describe('Passenger Portuguese copy', () => {
         expect(savedPlaceText('Minha fazenda', 'custom', 'pt-BR')).toBe('Minha fazenda');
         expect(sharedText('locationUnavailable', {}, 'pt-BR')).toBe('Ative a localização do aplicativo para definir o local de embarque.');
         expect(sharedText('yourDriver', {}, 'pt-BR')).toBe('Seu motorista');
+        expect(sharedText('addressNotFound', {}, 'pt-BR')).toContain('Inclua a cidade');
+        expect(sharedText('quoteExpired', {}, 'pt-BR')).toBe('Essa opção não está mais disponível. Escolha outra.');
     });
 });
