@@ -1,6 +1,6 @@
 import Fleetbase from '@fleetbase/sdk';
 import { Platform } from 'react-native';
-import { deviceLocale } from '../i18n';
+import { deviceLocale, sharedText } from '../i18n';
 import { NotConfiguredError } from './errors';
 import { currentPosition } from './location';
 import { clearSession, readSession, saveSession, type Session } from './session';
@@ -288,7 +288,7 @@ export function createFleetbaseService({ host, key, orderConfig = 'passenger', p
                 const found = await asRider<PlaceResource[]>((api, options) => api.get('customers/geocode', location, options)).catch(() => []);
                 const address = toPlace(found[0]);
                 // A pickup without a street name is still a pickup, so a failed lookup doesn't stop it.
-                return { id: CURRENT_LOCATION, name: address?.name || 'Current location', detail: address?.detail ?? '', location };
+                return { id: CURRENT_LOCATION, name: address?.name || sharedText('currentLocation'), detail: address?.detail ?? '', location };
             });
             const entry = { at: Date.now(), place };
             pickup = entry;
