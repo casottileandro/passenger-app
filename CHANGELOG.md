@@ -24,7 +24,7 @@ Este arquivo registra as mudanças do aplicativo de passageiros feitas neste pro
 ### Pendente antes de publicar
 
 - Definir os parâmetros da tarifa automática (taxa inicial, distância, tempo, mínimo e eventuais adicionais) e distinguir valor da corrida da taxa cobrada do passageiro no cartão.
-- Projetar e implementar proposta de preço pelo motorista no Navigator, aceite explícito do passageiro no Passenger e validação no FleetOps. A tarifa negociada deverá ter regra própria de liquidação para não ser recalculada automaticamente ao concluir a corrida.
+- Implementar os dois fluxos de proposta manual: motorista cria e envia a corrida, ou responde com preço a uma solicitação do passageiro. Ambos exigem aceite explícito no Passenger, validação no FleetOps e regra de liquidação que não recalcule o valor negociado ao concluir a viagem.
 - Tratar mensagens vindas do servidor, textos técnicos de serviços e revisar a tradução do provedor real de pagamento.
 - Testar as telas no Android, iOS e navegador com os componentes renderizados.
 - Corrigir a chave de API da empresa incorporada ao aplicativo e validar as permissões efetivas no servidor.
