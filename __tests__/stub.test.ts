@@ -1,4 +1,4 @@
-import { createStubService, sampleMoney } from '../src/services/stub';
+import { createStubService, sampleMoney, sampleWorld } from '../src/services/stub';
 import type { Ride } from '../src/services/types';
 
 jest.useFakeTimers();
@@ -115,4 +115,17 @@ test('sample fares are rounded the way a currency is written', () => {
     expect(sampleMoney(14.2, 'JPY')).toBe('¥2,100');
     expect(sampleMoney(14.2, 'IDR')).toMatch(/^Rp\s213,000$/);
     expect(sampleMoney(14.2, 'EUR')).toBe('€14.20');
+});
+
+test('Portuguese sample mode localizes places, fare lines and the simulated checkout', async () => {
+    const world = sampleWorld({ currency: 'BRL' }, 'pt-BR');
+    expect(world.places[0].name).toBe('Estação Central');
+    expect(world.fare.lines[0].label).toBe('Tarifa base');
+    expect(sampleMoney(14.2, 'BRL', 'pt-BR')).toMatch(/^R\$\s?71,00$/);
+    const service = createStubService({ currency: 'BRL' }, 'pt-BR');
+    const checkout = await service.createCheckout('ride');
+    expect('html' in checkout).toBe(true);
+    if (!('html' in checkout)) throw new Error('Expected sample checkout HTML');
+    expect(checkout.html).toContain('Pagamento de demonstração');
+    expect(checkout.html).toContain('Pagar R$');
 });
