@@ -1,5 +1,6 @@
 import Fleetbase from '@fleetbase/sdk';
 import { Platform } from 'react-native';
+import { deviceLocale } from '../i18n';
 import { NotConfiguredError } from './errors';
 import { currentPosition } from './location';
 import { clearSession, readSession, saveSession, type Session } from './session';
@@ -142,7 +143,7 @@ const toPlace = (resource?: PlaceResource | null): Place | undefined => {
 
 /** Amounts are in the currency's smallest unit, so yen has no cents to divide out. */
 const formatMoney = (amount: number, currency: string) => {
-    const format = new Intl.NumberFormat(undefined, { style: 'currency', currency });
+    const format = new Intl.NumberFormat(deviceLocale(), { style: 'currency', currency });
     return format.format(amount / 10 ** (format.resolvedOptions().maximumFractionDigits ?? 2));
 };
 
@@ -152,7 +153,7 @@ const toSummary = (order: OrderResource) => {
     if (!distance || !time) {
         return undefined;
     }
-    return `${(distance / 1000).toFixed(1)} km · ${Math.round(time / 60)} min`;
+    return `${(distance / 1000).toLocaleString(deviceLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km · ${Math.round(time / 60)} min`;
 };
 
 /** What the order costs: its purchase rate's amount, and the lines of its service quote when they were read. */
