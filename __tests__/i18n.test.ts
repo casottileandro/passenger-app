@@ -1,4 +1,4 @@
-import { authText, bookingText, chatText, resolveLocale, rideText } from '../src/i18n';
+import { accountText, authText, bookingText, chatText, placesText, resolveLocale, rideText, savedPlaceText, sharedText, tripsText } from '../src/i18n';
 
 describe('Passenger Portuguese copy', () => {
     it('selects Brazilian Portuguese for Portuguese phone locales', () => {
@@ -25,5 +25,16 @@ describe('Passenger Portuguese copy', () => {
         expect(rideText('oneStar', {}, 'pt-BR')).toBe('1 estrela');
         expect(rideText('starCount', { count: '5' }, 'pt-BR')).toBe('5 estrelas');
         expect(chatText('here', {}, 'pt-BR')).toBe('Já cheguei');
+    });
+
+    it('preserves amounts and addresses in translated receipts', () => {
+        expect(tripsText('fromTo', { pickup: 'Rua A', dropoff: 'Rua B' }, 'pt-BR')).toBe('Rua A até Rua B');
+        expect(tripsText('totalPaid', {}, 'pt-BR')).toBe('Total pago');
+        expect(accountText('deleteQuestion', {}, 'pt-BR')).toBe('Excluir sua conta?');
+        expect(placesText('title', {}, 'pt-BR')).toBe('Lugares salvos');
+        expect(savedPlaceText('Home', 'home', 'pt-BR')).toBe('Casa');
+        expect(savedPlaceText('Minha fazenda', 'custom', 'pt-BR')).toBe('Minha fazenda');
+        expect(sharedText('locationUnavailable', {}, 'pt-BR')).toBe('Ative a localização do aplicativo para definir o local de embarque.');
+        expect(sharedText('yourDriver', {}, 'pt-BR')).toBe('Seu motorista');
     });
 });
