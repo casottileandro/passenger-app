@@ -4,6 +4,7 @@ import 'leaflet/dist/leaflet.css';
 import React, { useEffect, useRef } from 'react';
 import { useTheme } from 'tamagui';
 import { branding as brand } from '../branding';
+import { sharedText } from '../i18n';
 import type { Coordinate } from '../services/types';
 import { useApp } from '../state/AppContext';
 import { icons } from '.';
@@ -100,10 +101,10 @@ export function RideMap({ center, pickup, dropoff, route, car, showRider, insets
             L.marker(toLatLng(center), { icon: dot(circle(60, colors.halo, 'transparent', 0, puck), 60), interactive: false, keyboard: false }).addTo(group);
         }
         if (pickup) {
-            L.marker(toLatLng(pickup), { icon: dot(circle(22, colors.surface, colors.route, 5), 22), title: 'Pickup', keyboard: false }).addTo(group);
+            L.marker(toLatLng(pickup), { icon: dot(circle(22, colors.surface, colors.route, 5), 22), title: sharedText('pickup'), keyboard: false }).addTo(group);
         }
         if (dropoff) {
-            L.marker(toLatLng(dropoff), { icon: dot(circle(22, colors.route, colors.surface, 3), 22), title: 'Dropoff', keyboard: false }).addTo(group);
+            L.marker(toLatLng(dropoff), { icon: dot(circle(22, colors.route, colors.surface, 3), 22), title: sharedText('dropoff'), keyboard: false }).addTo(group);
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [routeKey, showRider, center.latitude, center.longitude, pickup?.latitude, pickup?.longitude, dropoff?.latitude, dropoff?.longitude, ...Object.values(colors)]);
@@ -119,7 +120,7 @@ export function RideMap({ center, pickup, dropoff, route, car, showRider, insets
             carMarker.current.setLatLng(toLatLng(car));
         } else if (map.current) {
             const svg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${colors.on}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${icons.car}"/></svg>`;
-            carMarker.current = L.marker(toLatLng(car), { icon: dot(circle(38, colors.accent, colors.surface, 3, svg), 38), title: 'Your driver', zIndexOffset: 1000, keyboard: false }).addTo(map.current);
+            carMarker.current = L.marker(toLatLng(car), { icon: dot(circle(38, colors.accent, colors.surface, 3, svg), 38), title: sharedText('yourDriver'), zIndexOffset: 1000, keyboard: false }).addTo(map.current);
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [car?.latitude, car?.longitude]);

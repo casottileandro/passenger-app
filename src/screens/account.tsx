@@ -3,16 +3,17 @@ import React, { useState } from 'react';
 import { KeyboardAvoidingView, Linking, ScrollView } from 'react-native';
 import { YStack } from 'tamagui';
 import { branding as brand } from '../branding';
+import { accountText, type AccountMessage } from '../i18n';
 import type { RootStack } from '../navigation';
 import { failureText } from '../services/errors';
 import { getBuildExtensions } from '../extensions/build-extensions';
 import { useApp, type Appearance } from '../state/AppContext';
 import { Banner, Button, Field, Header, Row, Screen, T } from '../ui';
 
-const APPEARANCES: { value: Appearance; label: string }[] = [
-    { value: 'system', label: 'Match device' },
-    { value: 'light', label: 'Light' },
-    { value: 'dark', label: 'Dark' },
+const APPEARANCES: { value: Appearance; label: AccountMessage }[] = [
+    { value: 'system', label: 'deviceAppearance' },
+    { value: 'light', label: 'light' },
+    { value: 'dark', label: 'dark' },
 ];
 
 /** R32, plus the way into trips, saved places and help. */
@@ -25,17 +26,17 @@ export function AccountScreen({ navigation }: NativeStackScreenProps<RootStack, 
     const next = APPEARANCES[(current + 1) % APPEARANCES.length];
     return (
         <Screen>
-            <Header title='Account' onBack={navigation.goBack} />
+            <Header title={accountText('title')} onBack={navigation.goBack} />
             <ScrollView style={{ flex: 1 }}>
-                <Row testID='account-profile' title={`${profile.firstName} ${profile.lastName}`.trim()} subtitle={profile.phone} icon='user' trailing='Edit' onPress={() => navigation.navigate('EditProfile')} />
-                <Row testID='account-trips' title='Your trips' subtitle='History and receipts' icon='clock' onPress={() => navigation.navigate('Trips')} />
-                <Row testID='account-places' title='Saved places' subtitle='Home, work and more' icon='pin' onPress={() => navigation.navigate('Places')} />
-                {brand.appearance.allowUserToggle ? <Row title='Appearance' subtitle={APPEARANCES[current].label} icon='moon' trailing='Change' onPress={() => setAppearance(next.value)} /> : null}
+                <Row testID='account-profile' title={`${profile.firstName} ${profile.lastName}`.trim()} subtitle={profile.phone} icon='user' trailing={accountText('edit')} onPress={() => navigation.navigate('EditProfile')} />
+                <Row testID='account-trips' title={accountText('trips')} subtitle={accountText('tripsDetails')} icon='clock' onPress={() => navigation.navigate('Trips')} />
+                <Row testID='account-places' title={accountText('places')} subtitle={accountText('placesDetails')} icon='pin' onPress={() => navigation.navigate('Places')} />
+                {brand.appearance.allowUserToggle ? <Row title={accountText('appearance')} subtitle={accountText(APPEARANCES[current].label)} icon='moon' trailing={accountText('change')} onPress={() => setAppearance(next.value)} /> : null}
                 {getBuildExtensions().accountLinks?.map((link) => <Row key={link.route} title={link.label} subtitle={link.subtitle} icon='star' onPress={() => navigation.navigate(link.route as never)} />)}
-                <Row testID='account-help' title='Help' subtitle={`Contact ${brand.name}`} icon='help' onPress={() => navigation.navigate('Help')} />
-                <Row title='Delete account' subtitle='Removes your account and data' icon='trash' danger last onPress={() => navigation.navigate('DeleteAccount')} />
+                <Row testID='account-help' title={accountText('help')} subtitle={accountText('contactBrand', { brand: brand.name })} icon='help' onPress={() => navigation.navigate('Help')} />
+                <Row title={accountText('deleteAccount')} subtitle={accountText('deleteDetails')} icon='trash' danger last onPress={() => navigation.navigate('DeleteAccount')} />
             </ScrollView>
-            <Button testID='account-sign-out' label='Sign out' kind='second' onPress={signOut} />
+            <Button testID='account-sign-out' label={accountText('signOut')} kind='second' onPress={signOut} />
         </Screen>
     );
 }
@@ -59,7 +60,7 @@ export function EditProfileScreen({ navigation }: NativeStackScreenProps<RootSta
             await updateProfile({ ...profile, firstName: firstName.trim(), lastName: lastName.trim(), email: email.trim() || undefined });
             navigation.goBack();
         } catch {
-            setError("We couldn't save your details. Try again.");
+            setError(accountText('saveFailure'));
             setBusy(false);
         }
     };
@@ -67,14 +68,14 @@ export function EditProfileScreen({ navigation }: NativeStackScreenProps<RootSta
     return (
         <KeyboardAvoidingView style={{ flex: 1 }} behavior='padding'>
             <Screen>
-                <Header title='Your details' onBack={navigation.goBack} />
-                <Field label='First name' value={firstName} onChangeText={setFirstName} textContentType='givenName' />
-                <Field label='Last name' value={lastName} onChangeText={setLastName} textContentType='familyName' />
-                <Field label='Email (optional)' value={email} onChangeText={setEmail} keyboardType='email-address' autoCapitalize='none' autoCorrect={false} textContentType='emailAddress' />
-                <Field label='Phone number' value={profile.phone} editable={false} />
+                <Header title={accountText('profileTitle')} onBack={navigation.goBack} />
+                <Field label={accountText('firstName')} value={firstName} onChangeText={setFirstName} textContentType='givenName' />
+                <Field label={accountText('lastName')} value={lastName} onChangeText={setLastName} textContentType='familyName' />
+                <Field label={accountText('optionalEmail')} value={email} onChangeText={setEmail} keyboardType='email-address' autoCapitalize='none' autoCorrect={false} textContentType='emailAddress' />
+                <Field label={accountText('phone')} value={profile.phone} editable={false} />
                 {error ? <Banner tone='danger' text={error} /> : null}
                 <YStack flex={1} />
-                <Button label='Save' onPress={save} loading={busy} disabled={!firstName.trim()} />
+                <Button label={accountText('save')} onPress={save} loading={busy} disabled={!firstName.trim()} />
             </Screen>
         </KeyboardAvoidingView>
     );
@@ -92,19 +93,19 @@ export function DeleteAccountScreen({ navigation }: NativeStackScreenProps<RootS
         try {
             await deleteAccount();
         } catch (cause) {
-            setError(failureText(cause, "We couldn't delete your account. Try again."));
+            setError(failureText(cause, accountText('deleteFailure')));
             setBusy(false);
         }
     };
 
     return (
         <Screen>
-            <Header title='Delete your account?' onBack={navigation.goBack} />
-            <T tone='$sub'>This removes your profile and saved places, and you'll lose access to your trip history. You can't undo this.</T>
+            <Header title={accountText('deleteQuestion')} onBack={navigation.goBack} />
+            <T tone='$sub'>{accountText('deleteWarning')}</T>
             {error ? <Banner tone='danger' text={error} /> : null}
             <YStack flex={1} />
-            <Button label='Delete account' kind='danger' onPress={confirm} loading={busy} />
-            <Button label='Keep my account' kind='second' onPress={navigation.goBack} disabled={busy} />
+            <Button label={accountText('deleteAccount')} kind='danger' onPress={confirm} loading={busy} />
+            <Button label={accountText('keepAccount')} kind='second' onPress={navigation.goBack} disabled={busy} />
         </Screen>
     );
 }
@@ -116,13 +117,13 @@ export function HelpScreen({ navigation }: NativeStackScreenProps<RootStack, 'He
     const termsUrl = brand.support?.termsUrl;
     return (
         <Screen>
-            <Header title='Help' onBack={navigation.goBack} />
-            <T tone='$sub'>Contact {brand.name} for help with a trip or your account.</T>
+            <Header title={accountText('help')} onBack={navigation.goBack} />
+            <T tone='$sub'>{accountText('helpIntro', { brand: brand.name })}</T>
             <ScrollView style={{ flex: 1 }}>
-                {phone ? <Row testID='help-call' title={`Call ${brand.name}`} subtitle={phone} icon='phone' onPress={() => Linking.openURL(`tel:${phone}`)} /> : null}
-                {email ? <Row title='Email support' subtitle={email} icon='mail' onPress={() => Linking.openURL(`mailto:${email}`)} /> : null}
-                <Row title='Lost something?' subtitle='Get help with a past trip' icon='car' onPress={() => navigation.navigate('Trips')} />
-                {termsUrl ? <Row title='Terms and privacy' icon='doc' onPress={() => Linking.openURL(termsUrl)} last /> : null}
+                {phone ? <Row testID='help-call' title={accountText('callBrand', { brand: brand.name })} subtitle={phone} icon='phone' onPress={() => Linking.openURL(`tel:${phone}`)} /> : null}
+                {email ? <Row title={accountText('emailSupport')} subtitle={email} icon='mail' onPress={() => Linking.openURL(`mailto:${email}`)} /> : null}
+                <Row title={accountText('lostItem')} subtitle={accountText('pastTripHelp')} icon='car' onPress={() => navigation.navigate('Trips')} />
+                {termsUrl ? <Row title={accountText('termsPrivacy')} icon='doc' onPress={() => Linking.openURL(termsUrl)} last /> : null}
             </ScrollView>
         </Screen>
     );

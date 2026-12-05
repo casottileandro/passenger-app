@@ -6,6 +6,7 @@ import { XStack, YStack } from 'tamagui';
 import { branding as brand } from '../branding';
 import { componentSlot } from '../extensions/components/component-slot';
 import type { ComponentPropsMap } from '../extensions/components/types';
+import { tripsText } from '../i18n';
 import type { RootStack } from '../navigation';
 import type { Trip } from '../services/types';
 import { useApp } from '../state/AppContext';
@@ -20,9 +21,9 @@ const TripRow = componentSlot('trips.row', ({ trip, last, onPress }: ComponentPr
     <Row
         testID='trip-row'
         title={trip.dropoff.name}
-        subtitle={trip.status === 'canceled' ? `Canceled · ${formatDay(trip.date)}` : withClass(trip)}
+        subtitle={trip.status === 'canceled' ? tripsText('canceledDate', { date: formatDay(trip.date) }) : withClass(trip)}
         icon={trip.className === 'XL' ? 'van' : 'car'}
-        trailing={trip.fare?.total ?? (trip.status === 'canceled' ? 'No charge' : undefined)}
+        trailing={trip.fare?.total ?? (trip.status === 'canceled' ? tripsText('noCharge') : undefined)}
         last={last}
         onPress={onPress}
     />
@@ -42,15 +43,15 @@ export function TripsScreen({ navigation }: NativeStackScreenProps<RootStack, 'T
 
     return (
         <Screen>
-            <Header title='Your trips' onBack={navigation.goBack} />
-            {failed ? <Banner tone='danger' text="We couldn't load your trips. Check your connection and try again." /> : null}
-            {!trips && !failed ? <T tone='$sub'>Loading your trips…</T> : null}
+            <Header title={tripsText('title')} onBack={navigation.goBack} />
+            {failed ? <Banner tone='danger' text={tripsText('loadFailure')} /> : null}
+            {!trips && !failed ? <T tone='$sub'>{tripsText('loadingTrips')}</T> : null}
             {trips?.length === 0 ? (
                 <YStack flex={1} alignItems='center' justifyContent='center' gap={8}>
-                    <T variant='title' textAlign='center'>No trips yet</T>
-                    <T tone='$sub' textAlign='center'>Your rides and receipts will show up here.</T>
+                    <T variant='title' textAlign='center'>{tripsText('noTrips')}</T>
+                    <T tone='$sub' textAlign='center'>{tripsText('emptyDetails')}</T>
                     <YStack alignSelf='stretch' paddingTop={12}>
-                        <Button label='Book a ride' onPress={() => navigation.popToTop()} />
+                        <Button label={tripsText('bookRide')} onPress={() => navigation.popToTop()} />
                     </YStack>
                 </YStack>
             ) : (
@@ -87,7 +88,7 @@ function TripPlaceholder({ title, failed, onBack }: { title: string; failed: boo
     return (
         <Screen>
             <Header title={title} onBack={onBack} />
-            {failed ? <Banner tone='danger' text="We couldn't load this trip. Check your connection and try again." /> : <T tone='$sub'>Loading…</T>}
+            {failed ? <Banner tone='danger' text={tripsText('tripFailure')} /> : <T tone='$sub'>{tripsText('loading')}</T>}
         </Screen>
     );
 }
@@ -96,14 +97,14 @@ function TripPlaceholder({ title, failed, onBack }: { title: string; failed: boo
 export function TripScreen({ navigation, route }: NativeStackScreenProps<RootStack, 'Trip'>) {
     const { trip, failed } = useTrip(route.params.tripId);
     if (!trip) {
-        return <TripPlaceholder title='Trip' failed={failed} onBack={navigation.goBack} />;
+        return <TripPlaceholder title={tripsText('trip')} failed={failed} onBack={navigation.goBack} />;
     }
     return (
         <YStack flex={1}>
             <RideMap center={trip.pickup.location} pickup={trip.pickup.location} dropoff={trip.dropoff.location} route={trip.route} insets={{ top: 100, bottom: 360 }} />
             <TopStack>
                 <XStack>
-                    <RoundButton icon='back' label='Back' onPress={navigation.goBack} testID='back' />
+                    <RoundButton icon='back' label={tripsText('back')} onPress={navigation.goBack} testID='back' />
                 </XStack>
             </TopStack>
             <BottomStack>
@@ -122,13 +123,13 @@ export function TripScreen({ navigation, route }: NativeStackScreenProps<RootSta
                         </XStack>
                     ) : null}
                     {trip.fare ? (
-                        <Lines lines={trip.summary ? [{ label: 'Distance and time', amount: trip.summary }] : []} total={{ label: 'Final fare', amount: trip.fare.total }} />
+                        <Lines lines={trip.summary ? [{ label: tripsText('distanceTime'), amount: trip.summary }] : []} total={{ label: tripsText('finalFare'), amount: trip.fare.total }} />
                     ) : (
-                        <T tone='$sub'>{trip.status === 'canceled' ? "This ride was canceled. You weren't charged." : "The fare for this trip isn't available."}</T>
+                        <T tone='$sub'>{tripsText(trip.status === 'canceled' ? 'canceledDetails' : 'fareUnavailable')}</T>
                     )}
                     <XStack gap={8}>
-                        {trip.fare ? <Button testID='trip-receipt' label='Receipt' kind='second' flex={1} onPress={() => navigation.navigate('Receipt', { tripId: trip.id })} /> : null}
-                        <Button label='Get help' kind='second' flex={1} onPress={() => navigation.navigate('Help')} />
+                        {trip.fare ? <Button testID='trip-receipt' label={tripsText('receipt')} kind='second' flex={1} onPress={() => navigation.navigate('Receipt', { tripId: trip.id })} /> : null}
+                        <Button label={tripsText('getHelp')} kind='second' flex={1} onPress={() => navigation.navigate('Help')} />
                     </XStack>
                 </Card>
             </BottomStack>
@@ -141,33 +142,33 @@ export function ReceiptScreen({ navigation, route }: NativeStackScreenProps<Root
     const { trip, failed } = useTrip(route.params.tripId);
     const [note, setNote] = useState<{ text: string; tone: 'ok' | 'danger' }>();
     if (!trip?.fare) {
-        return <TripPlaceholder title='Receipt' failed={failed || Boolean(trip)} onBack={navigation.goBack} />;
+        return <TripPlaceholder title={tripsText('receipt')} failed={failed || Boolean(trip)} onBack={navigation.goBack} />;
     }
     const { fare } = trip;
     // Fleet-Ops doesn't record how a trip was paid until M6, so don't claim anything until then.
-    const totalLabel = trip.paid === undefined ? 'Total' : trip.paid ? 'Total paid' : 'Total owed';
-    const paidWith = !trip.payment ? undefined : trip.payment === 'cash' ? 'Paid with cash' : trip.paid ? 'Paid by card' : 'Card payment not completed';
+    const totalLabel = tripsText(trip.paid === undefined ? 'total' : trip.paid ? 'totalPaid' : 'totalOwed');
+    const paidWith = !trip.payment ? undefined : tripsText(trip.payment === 'cash' ? 'paidCash' : trip.paid ? 'paidCard' : 'cardNotCompleted');
 
     const shareReceipt = async () => {
         const text = [
-            `${brand.name} receipt`,
+            tripsText('receiptHeading', { brand: brand.name }),
             withClass(trip),
-            `${trip.pickup.name} to ${trip.dropoff.name}`,
+            tripsText('fromTo', { pickup: trip.pickup.name, dropoff: trip.dropoff.name }),
             ...fare.lines.map((line) => `${line.label}: ${line.amount}`),
             `${totalLabel}: ${fare.total}`,
             ...(paidWith ? [paidWith] : []),
         ].join('\n');
         try {
             const outcome = await share(text);
-            setNote(outcome === 'copied' ? { text: 'Receipt copied.', tone: 'ok' } : undefined);
+            setNote(outcome === 'copied' ? { text: tripsText('copied'), tone: 'ok' } : undefined);
         } catch {
-            setNote({ text: "We couldn't share your receipt. Try again.", tone: 'danger' });
+            setNote({ text: tripsText('shareFailure'), tone: 'danger' });
         }
     };
 
     return (
         <Screen>
-            <Header title='Receipt' onBack={navigation.goBack} />
+            <Header title={tripsText('receipt')} onBack={navigation.goBack} />
             <ScrollView contentContainerStyle={{ gap: 14 }}>
                 <T tone='$sub'>{withClass(trip)}</T>
                 <YStack testID='receipt-lines'>
@@ -175,12 +176,12 @@ export function ReceiptScreen({ navigation, route }: NativeStackScreenProps<Root
                 </YStack>
                 <YStack>
                     {paidWith ? <Row title={paidWith} icon={trip.payment === 'cash' ? 'cash' : 'card'} /> : null}
-                    <Row title={trip.pickup.name} subtitle={`to ${trip.dropoff.name}`} icon='pin' last />
+                    <Row title={trip.pickup.name} subtitle={tripsText('to', { dropoff: trip.dropoff.name })} icon='pin' last />
                 </YStack>
                 {note ? <Banner text={note.text} tone={note.tone} /> : null}
             </ScrollView>
-            <Button label='Share receipt' kind='second' onPress={shareReceipt} />
-            {brand.support?.email ? <Button label='Report a problem' kind='ghost' onPress={() => Linking.openURL(`mailto:${brand.support?.email}?subject=${encodeURIComponent(`Trip on ${formatDay(trip.date)}`)}`)} /> : null}
+            <Button label={tripsText('shareReceipt')} kind='second' onPress={shareReceipt} />
+            {brand.support?.email ? <Button label={tripsText('reportProblem')} kind='ghost' onPress={() => Linking.openURL(`mailto:${brand.support?.email}?subject=${encodeURIComponent(tripsText('emailSubject', { date: formatDay(trip.date) }))}`)} /> : null}
         </Screen>
     );
 }

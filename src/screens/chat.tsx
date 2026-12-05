@@ -3,13 +3,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, TextInput } from 'react-native';
 import { useTheme, XStack, YStack } from 'tamagui';
 import { fontFace } from '../branding';
+import { chatText, type ChatMessage as ChatMessageKey } from '../i18n';
 import type { RootStack } from '../navigation';
 import type { ChatMessage } from '../services/types';
 import { useApp } from '../state/AppContext';
 import { Avatar, Banner, Icon, RoundButton, Screen, T } from '../ui';
 import { formatTime } from '../utils/format';
 
-const QUICK_REPLIES = ["I'm here", 'On my way', 'Running late'];
+const QUICK_REPLIES: ChatMessageKey[] = ['here', 'onWay', 'runningLate'];
 
 /** R19. */
 export function ChatScreen({ navigation }: NativeStackScreenProps<RootStack, 'Chat'>) {
@@ -50,7 +51,7 @@ export function ChatScreen({ navigation }: NativeStackScreenProps<RootStack, 'Ch
         <KeyboardAvoidingView style={{ flex: 1 }} behavior='padding'>
             <Screen gap={10}>
                 <XStack alignItems='center' gap={12}>
-                    <RoundButton icon='back' label='Back' onPress={navigation.goBack} />
+                    <RoundButton icon='back' label={chatText('back')} onPress={navigation.goBack} />
                     <Avatar initials={ride.driver.initials} size={44} />
                     <YStack flex={1}>
                         <T variant='strong' fontWeight='700'>{ride.driver.name}</T>
@@ -64,7 +65,7 @@ export function ChatScreen({ navigation }: NativeStackScreenProps<RootStack, 'Ch
                     keyboardShouldPersistTaps='handled'
                     onContentSizeChange={() => scroller.current?.scrollToEnd({ animated: true })}
                 >
-                    {messages.length === 0 ? <T tone='$sub' textAlign='center'>Messages to {ride.driver.name.split(' ')[0]} show up here.</T> : null}
+                    {messages.length === 0 ? <T tone='$sub' textAlign='center'>{chatText('empty', { name: ride.driver.name.split(' ')[0] })}</T> : null}
                     {messages.map((message) => {
                         const mine = message.from === 'rider';
                         return (
@@ -73,34 +74,34 @@ export function ChatScreen({ navigation }: NativeStackScreenProps<RootStack, 'Ch
                                     <T tone={mine ? '$on' : '$text'}>{message.text}</T>
                                 </YStack>
                                 <T variant='caption' tone='$sub' fontWeight='400' textAlign={mine ? 'right' : 'left'}>
-                                    {mine ? `Delivered ${formatTime(message.sentAt)}` : formatTime(message.sentAt)}
+                                    {mine ? chatText('delivered', { time: formatTime(message.sentAt) }) : formatTime(message.sentAt)}
                                 </T>
                             </YStack>
                         );
                     })}
                 </ScrollView>
-                {failed ? <Banner tone='danger' text="Your message didn't send. Try again." /> : null}
+                {failed ? <Banner tone='danger' text={chatText('sendFailure')} /> : null}
                 <XStack gap={8} flexWrap='wrap'>
                     {QUICK_REPLIES.map((reply) => (
-                        <Pressable key={reply} accessibilityRole='button' onPress={() => send(reply)}>
+                        <Pressable key={reply} accessibilityRole='button' onPress={() => send(chatText(reply))}>
                             <YStack height={44} paddingHorizontal={16} borderRadius={22} backgroundColor='$tint' justifyContent='center'>
-                                <T variant='secondary' tone='$ink' fontWeight='600'>{reply}</T>
+                                <T variant='secondary' tone='$ink' fontWeight='600'>{chatText(reply)}</T>
                             </YStack>
                         </Pressable>
                     ))}
                 </XStack>
                 <XStack gap={8} alignItems='center'>
                     <TextInput
-                        accessibilityLabel='Message'
+                        accessibilityLabel={chatText('message')}
                         value={draft}
                         onChangeText={setDraft}
                         onSubmitEditing={() => send(draft)}
-                        placeholder='Type a message'
+                        placeholder={chatText('typeMessage')}
                         placeholderTextColor={theme.sub.val}
                         returnKeyType='send'
                         style={{ flex: 1, height: 52, borderRadius: 26, backgroundColor: theme.raised.val, color: theme.text.val, paddingHorizontal: 18, fontFamily: fontFace('500'), fontSize: 16 }}
                     />
-                    <Pressable accessibilityRole='button' accessibilityLabel='Send' disabled={!draft.trim()} onPress={() => send(draft)}>
+                    <Pressable accessibilityRole='button' accessibilityLabel={chatText('send')} disabled={!draft.trim()} onPress={() => send(draft)}>
                         <YStack width={52} height={52} borderRadius={26} backgroundColor={draft.trim() ? '$accent' : '$raised'} alignItems='center' justifyContent='center'>
                             <Icon name='send' color={draft.trim() ? theme.on.val : theme.sub.val} />
                         </YStack>

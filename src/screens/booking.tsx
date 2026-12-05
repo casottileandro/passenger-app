@@ -6,6 +6,7 @@ import { useTheme, XStack, YStack } from 'tamagui';
 import { BrandLogo } from '../branding/BrandLogo';
 import { componentSlot } from '../extensions/components/component-slot';
 import type { ComponentPropsMap } from '../extensions/components/types';
+import { bookingText, savedPlaceText } from '../i18n';
 import type { RootStack } from '../navigation';
 import { failureText } from '../services/errors';
 import type { PaymentMethod, Place, Quote } from '../services/types';
@@ -22,9 +23,9 @@ const ClassCard = componentSlot('booking.classCard', function DefaultClassCard({
             <YStack borderRadius={24} backgroundColor='$surface' borderWidth={3} borderColor={selected ? '$route' : 'transparent'} padding={16} gap={6} {...floating}>
                 <Icon name={index === 0 ? 'car' : 'van'} size={44} color={selected ? theme.route.val : theme.sub.val} />
                 <T variant='action'>{quote?.className ?? ' '}</T>
-                <T variant='secondary' tone='$sub'>{quote?.seats && quote.pickupMinutes ? `${quote.seats} seats · ${quote.pickupMinutes} min` : ' '}</T>
+                <T variant='secondary' tone='$sub'>{quote?.seats && quote.pickupMinutes ? bookingText(quote.seats === 1 ? 'oneSeat' : 'seats', { count: String(quote.seats), minutes: String(quote.pickupMinutes) }) : ' '}</T>
                 {quote ? <T variant='title' style={{ fontVariant: ['tabular-nums'] }}>{quote.fare}</T> : <YStack width={90} height={32} borderRadius={8} backgroundColor='$raised' />}
-                <T variant='caption' tone='$sub'>Estimated fare</T>
+                <T variant='caption' tone='$sub'>{bookingText('estimatedFare')}</T>
             </YStack>
         </Pressable>
     );
@@ -47,13 +48,13 @@ export function HomeScreen({ navigation }: NativeStackScreenProps<RootStack, 'Ho
     const [error, setError] = useState<string>();
 
     useEffect(() => {
-        service.currentPickup().then(setPickup).catch((cause) => setError(failureText(cause, "We couldn't find your location. Try again.")));
+        service.currentPickup().then(setPickup).catch((cause) => setError(failureText(cause, bookingText('locationFailure'))));
     }, [service]);
 
     // Saved places can change on the account screens.
     useFocusEffect(
         useCallback(() => {
-            service.savedPlaces().then(setSaved).catch((cause) => setError(failureText(cause, "We couldn't load your places. Check your connection and try again.")));
+            service.savedPlaces().then(setSaved).catch((cause) => setError(failureText(cause, bookingText('placesFailure'))));
         }, [service])
     );
 
@@ -70,7 +71,7 @@ export function HomeScreen({ navigation }: NativeStackScreenProps<RootStack, 'Ho
                     <YStack height={48} paddingHorizontal={18} borderRadius={24} backgroundColor='$surface' justifyContent='center' {...floating}>
                         <BrandLogo />
                     </YStack>
-                    <RoundButton icon='user' label='Account' onPress={() => navigation.navigate('Account')} testID='home-account' />
+                    <RoundButton icon='user' label={bookingText('account')} onPress={() => navigation.navigate('Account')} testID='home-account' />
                 </XStack>
             </TopStack>
             <BottomStack>
@@ -83,7 +84,7 @@ export function HomeScreen({ navigation }: NativeStackScreenProps<RootStack, 'Ho
                                     <Icon name={place.saved === 'home' ? 'home' : place.saved === 'work' ? 'work' : 'pin'} size={20} color={theme.ink.val} />
                                 </YStack>
                                 <YStack flex={1}>
-                                    <T variant='strong' fontWeight='700'>{place.name}</T>
+                                    <T variant='strong' fontWeight='700'>{savedPlaceText(place.name, place.saved)}</T>
                                     <T variant='caption' tone='$sub' fontWeight='400' numberOfLines={1}>{place.detail}</T>
                                 </YStack>
                             </XStack>
@@ -91,11 +92,11 @@ export function HomeScreen({ navigation }: NativeStackScreenProps<RootStack, 'Ho
                     ))}
                 </XStack>
                 <Card>
-                    <T variant='title'>Where are you going{profile ? `, ${profile.firstName}` : ''}?</T>
+                    <T variant='title'>{bookingText('destinationQuestion', { name: profile?.firstName ? bookingText('nameSuffix', { name: profile.firstName }) : '' })}</T>
                     <Pressable testID='home-where-to' accessibilityRole='button' onPress={() => navigation.navigate('Destination')}>
                         <XStack height={60} borderRadius={30} backgroundColor='$accent' alignItems='center' gap={12} paddingHorizontal={20}>
                             <Icon name='search' color={theme.on.val} />
-                            <T variant='action' tone='$on'>Where to?</T>
+                            <T variant='action' tone='$on'>{bookingText('whereTo')}</T>
                         </XStack>
                     </Pressable>
                 </Card>
@@ -115,7 +116,7 @@ export function DestinationScreen({ navigation }: NativeStackScreenProps<RootSta
     const [searchError, setSearchError] = useState<string>();
 
     useEffect(() => {
-        service.currentPickup().then(setPickup).catch((cause) => setPickupError(failureText(cause, "We couldn't find your location. Try again.")));
+        service.currentPickup().then(setPickup).catch((cause) => setPickupError(failureText(cause, bookingText('locationFailure'))));
     }, [service]);
 
     useEffect(() => {
@@ -132,7 +133,7 @@ export function DestinationScreen({ navigation }: NativeStackScreenProps<RootSta
                         setSearched(true);
                     }
                 })
-                .catch((cause) => current && setSearchError(failureText(cause, "We couldn't search for places. Check your connection and try again.")));
+                .catch((cause) => current && setSearchError(failureText(cause, bookingText('searchFailure'))));
         }, query ? 300 : 0);
         return () => {
             current = false;
@@ -143,17 +144,17 @@ export function DestinationScreen({ navigation }: NativeStackScreenProps<RootSta
     return (
         <Screen>
             <XStack>
-                <RoundButton icon='back' label='Back' onPress={navigation.goBack} testID='back' />
+                <RoundButton icon='back' label={bookingText('back')} onPress={navigation.goBack} testID='back' />
             </XStack>
-            <Field label='Pickup' value={pickup?.name ?? ''} editable={false} />
+            <Field label={bookingText('pickup')} value={pickup?.name ?? ''} editable={false} />
             {pickupError ? <Banner tone='danger' text={pickupError} /> : null}
-            <Field testID='destination-input' label='Dropoff' value={query} onChangeText={setQuery} placeholder='Where to?' autoFocus autoCorrect={false} />
+            <Field testID='destination-input' label={bookingText('dropoff')} value={query} onChangeText={setQuery} placeholder={bookingText('whereTo')} autoFocus autoCorrect={false} />
             <ScrollView keyboardShouldPersistTaps='handled'>
                 {results.map((place, index) => (
                     <Row
                         key={place.id}
                         testID='place-row'
-                        title={place.name}
+                        title={savedPlaceText(place.name, place.saved)}
                         subtitle={place.detail}
                         icon={place.saved === 'home' ? 'home' : place.saved === 'work' ? 'work' : 'pin'}
                         last={index === results.length - 1}
@@ -164,8 +165,8 @@ export function DestinationScreen({ navigation }: NativeStackScreenProps<RootSta
                     />
                 ))}
                 {searchError ? <Banner tone='danger' text={searchError} /> : null}
-                {!searchError && !searched && query.trim() ? <T tone='$sub'>Searching…</T> : null}
-                {!searchError && searched && query.trim() && results.length === 0 ? <T tone='$sub'>No places found. Check the spelling and try again.</T> : null}
+                {!searchError && !searched && query.trim() ? <T tone='$sub'>{bookingText('searching')}</T> : null}
+                {!searchError && searched && query.trim() && results.length === 0 ? <T tone='$sub'>{bookingText('noPlaces')}</T> : null}
             </ScrollView>
         </Screen>
     );
@@ -191,10 +192,10 @@ export function ChooseScreen({ navigation }: NativeStackScreenProps<RootStack, '
                     const found = await service.quotes(place, dropoff);
                     setQuotes(found);
                     setSelected(found[0]?.id);
-                    setError(found.length ? undefined : "There are no rides available for this trip.");
+                    setError(found.length ? undefined : bookingText('noRidesForTrip'));
                 }
             })
-            .catch((cause) => setError(failureText(cause, "We couldn't get fares for this trip. Go back and try again.")));
+            .catch((cause) => setError(failureText(cause, bookingText('faresFailure'))));
     }, [service, dropoff]);
 
     const quote = quotes?.find((item) => item.id === selected);
@@ -209,7 +210,7 @@ export function ChooseScreen({ navigation }: NativeStackScreenProps<RootStack, '
             await requestRide({ pickup, quote, payment });
             navigation.reset({ index: 0, routes: [{ name: 'Ride' }] });
         } catch (cause) {
-            setError(failureText(cause, "We couldn't request your ride. Try again."));
+            setError(failureText(cause, bookingText('requestFailure')));
         } finally {
             setBusy(false);
         }
@@ -226,7 +227,7 @@ export function ChooseScreen({ navigation }: NativeStackScreenProps<RootStack, '
             />
             <TopStack>
                 <XStack gap={12} alignItems='center'>
-                    <RoundButton icon='back' label='Back' onPress={navigation.goBack} testID='back' />
+                    <RoundButton icon='back' label={bookingText('back')} onPress={navigation.goBack} testID='back' />
                     <YStack flex={1} height={48} paddingHorizontal={16} borderRadius={24} backgroundColor='$surface' justifyContent='center' {...floating}>
                         <T variant='secondary' fontWeight='600' numberOfLines={1}>{pickup?.name} → {dropoff?.name}</T>
                     </YStack>
@@ -240,14 +241,14 @@ export function ChooseScreen({ navigation }: NativeStackScreenProps<RootStack, '
                     })}
                 </XStack>
                 <Card padding={12} gap={8}>
-                    <Pressable testID='payment-method' accessibilityRole='button' accessibilityLabel='Change payment method' onPress={() => setPayment(payment === 'cash' ? 'card' : 'cash')}>
+                    <Pressable testID='payment-method' accessibilityRole='button' accessibilityLabel={bookingText('changePayment')} onPress={() => setPayment(payment === 'cash' ? 'card' : 'cash')}>
                         <XStack minHeight={48} alignItems='center' gap={10} paddingHorizontal={8}>
                             <Icon name={payment === 'cash' ? 'cash' : 'card'} color={theme.text.val} />
-                            <T variant='strong' flex={1}>{payment === 'cash' ? 'Pay with cash' : 'Pay by card after the trip'}</T>
-                            <T variant='secondary' tone='$sub' fontWeight='600'>Change</T>
+                            <T variant='strong' flex={1}>{bookingText(payment === 'cash' ? 'cash' : 'card')}</T>
+                            <T variant='secondary' tone='$sub' fontWeight='600'>{bookingText('change')}</T>
                         </XStack>
                     </Pressable>
-                    <Button testID='request-ride' label={quote ? `Request ${quote.className}` : quotes ? 'No rides available' : 'Getting fares'} onPress={request} disabled={!quote} loading={busy} />
+                    <Button testID='request-ride' label={quote ? bookingText('requestClass', { className: quote.className }) : bookingText(quotes ? 'noRides' : 'gettingFares')} onPress={request} disabled={!quote} loading={busy} />
                 </Card>
             </BottomStack>
         </YStack>

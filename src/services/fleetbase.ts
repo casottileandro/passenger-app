@@ -1,6 +1,7 @@
 import Fleetbase from '@fleetbase/sdk';
 import { Platform } from 'react-native';
-import { NotConfiguredError } from './errors';
+import { deviceLocale, fareLineText, sharedText } from '../i18n';
+import { AddressNotFoundError, NotConfiguredError, QuoteExpiredError } from './errors';
 import { currentPosition } from './location';
 import { clearSession, readSession, saveSession, type Session } from './session';
 import type { ChatMessage, Coordinate, Driver, FinalFare, Place, Profile, Quote, Ride, RideService, RideSettings, RideStatus, Trip } from './types';
@@ -142,7 +143,7 @@ const toPlace = (resource?: PlaceResource | null): Place | undefined => {
 
 /** Amounts are in the currency's smallest unit, so yen has no cents to divide out. */
 const formatMoney = (amount: number, currency: string) => {
-    const format = new Intl.NumberFormat(undefined, { style: 'currency', currency });
+    const format = new Intl.NumberFormat(deviceLocale(), { style: 'currency', currency });
     return format.format(amount / 10 ** (format.resolvedOptions().maximumFractionDigits ?? 2));
 };
 
@@ -152,7 +153,7 @@ const toSummary = (order: OrderResource) => {
     if (!distance || !time) {
         return undefined;
     }
-    return `${(distance / 1000).toFixed(1)} km · ${Math.round(time / 60)} min`;
+    return `${(distance / 1000).toLocaleString(deviceLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km · ${Math.round(time / 60)} min`;
 };
 
 /** What the order costs: its purchase rate's amount, and the lines of its service quote when they were read. */
@@ -165,7 +166,7 @@ const toFare = (order: OrderResource, estimate: string, quote?: QuoteResource): 
     return {
         total: formatMoney(amount, currency),
         estimate,
-        lines: (quote?.items ?? []).map((item) => ({ label: item.details || item.code || '', amount: formatMoney(item.amount, currency) })),
+        lines: (quote?.items ?? []).map((item) => ({ label: fareLineText(item.details, item.code), amount: formatMoney(item.amount, currency) })),
     };
 };
 
@@ -287,7 +288,7 @@ export function createFleetbaseService({ host, key, orderConfig = 'passenger', p
                 const found = await asRider<PlaceResource[]>((api, options) => api.get('customers/geocode', location, options)).catch(() => []);
                 const address = toPlace(found[0]);
                 // A pickup without a street name is still a pickup, so a failed lookup doesn't stop it.
-                return { id: CURRENT_LOCATION, name: address?.name || 'Current location', detail: address?.detail ?? '', location };
+                return { id: CURRENT_LOCATION, name: address?.name || sharedText('currentLocation'), detail: address?.detail ?? '', location };
             });
             const entry = { at: Date.now(), place };
             pickup = entry;
@@ -416,7 +417,7 @@ export function createFleetbaseService({ host, key, orderConfig = 'passenger', p
             const found = await asRider<PlaceResource[]>((api, options) => api.get('customers/geocode', { query: address }, options));
             const location = toPlace(found[0])?.location;
             if (!location) {
-                throw new Error("We couldn't find that address. Try adding the city.");
+                throw new AddressNotFoundError();
             }
             const body = { name, street1: address, ...location };
             const saved = await asRider<PlaceResource>((api, options) => (id ? api.put(`customers/places/${id}`, body, options) : api.post('customers/places', body, options)));
@@ -452,7 +453,7 @@ export function createFleetbaseService({ host, key, orderConfig = 'passenger', p
             // Previews can't be booked, so the chosen class is priced again as a fare the order can hold.
             const [stored] = (await adapter().get('service-quotes', { pickup: placeParam(from), dropoff: placeParam(to), service: quote.id })) as QuoteResource[];
             if (!stored?.id) {
-                throw new Error('That option is no longer available. Choose another.');
+                throw new QuoteExpiredError();
             }
             const order = await asRider<OrderResource>((api, options) =>
                 api.post('customers/orders', { type: orderConfig, service_quote: stored.id, pickup: placeInput(from), dropoff: placeInput(to), payment_method: payment }, options)
