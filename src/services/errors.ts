@@ -19,6 +19,18 @@ export class LocationUnavailableError extends Error {
     }
 }
 
+export class AddressNotFoundError extends Error {
+    constructor() {
+        super('Address not found.');
+    }
+}
+
+export class QuoteExpiredError extends Error {
+    constructor() {
+        super('Selected fare is no longer available.');
+    }
+}
+
 /** What a screen tells the rider. Only network and server failures use the screen's own wording. */
 export const failureText = (cause: unknown, fallback: string) => {
     if (cause instanceof NotConnectedError) {
@@ -26,5 +38,7 @@ export const failureText = (cause: unknown, fallback: string) => {
     }
     if (cause instanceof LocationUnavailableError) return sharedText('locationUnavailable');
     if (cause instanceof NotConfiguredError) return sharedText('notConfigured');
+    if (cause instanceof AddressNotFoundError) return sharedText('addressNotFound');
+    if (cause instanceof QuoteExpiredError) return sharedText('quoteExpired');
     return fallback;
 };
