@@ -1,4 +1,4 @@
-import { authText, bookingText, resolveLocale } from '../src/i18n';
+import { authText, bookingText, chatText, resolveLocale, rideText } from '../src/i18n';
 
 describe('Passenger Portuguese copy', () => {
     it('selects Brazilian Portuguese for Portuguese phone locales', () => {
@@ -16,5 +16,14 @@ describe('Passenger Portuguese copy', () => {
         expect(bookingText('requestClass', { className: 'Comfort' }, 'pt-BR')).toBe('Solicitar Comfort');
         expect(bookingText('oneSeat', { minutes: '5' }, 'pt-BR')).toBe('1 lugar · 5 min');
         expect(bookingText('seats', { count: '4', minutes: '5' }, 'pt-BR')).toBe('4 lugares · 5 min');
+    });
+
+    it('keeps trip details and the share link intact', () => {
+        expect(rideText('shareMessage', { brand: 'Minha Marca', destination: 'Centro', link: 'https://example.org/t/1' }, 'pt-BR')).toBe(
+            'Acompanhe minha corrida pela Minha Marca até Centro: https://example.org/t/1'
+        );
+        expect(rideText('oneStar', {}, 'pt-BR')).toBe('1 estrela');
+        expect(rideText('starCount', { count: '5' }, 'pt-BR')).toBe('5 estrelas');
+        expect(chatText('here', {}, 'pt-BR')).toBe('Já cheguei');
     });
 });
