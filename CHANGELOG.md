@@ -8,11 +8,14 @@ Este arquivo registra as mudanças do aplicativo de passageiros feitas neste pro
 
 - Iniciada a tradução para português brasileiro, com textos de entrada e verificação de telefone em um catálogo compartilhado.
 - Traduzidos os textos das telas de origem, destino, escolha de categoria, preço estimado e forma de pagamento.
+- Traduzidos os estados da corrida, compartilhamento, segurança na tela, chat, pagamento final e avaliação.
+- Respostas rápidas do chat são enviadas no idioma exibido ao passageiro.
+- Valores monetários, distâncias e nota do motorista seguem a formatação do idioma do aparelho nas telas de corrida.
 - O aplicativo escolhe o português quando o idioma do aparelho é português; outros idiomas usam inglês.
-- Adicionados testes para seleção do idioma, preservação do telefone, categoria de veículo e singular/plural dos lugares.
+- Adicionados testes para seleção do idioma, preservação do telefone, categoria de veículo, link da corrida e singular/plural de lugares e estrelas.
 
 ### Pendente antes de publicar
 
-- Traduzir corrida em andamento, chat, pagamento final, histórico, lugares salvos, conta, mensagens do servidor e textos de acessibilidade restantes.
+- Traduzir histórico, lugares salvos, conta, mensagens do servidor e textos de acessibilidade restantes; revisar textos do provedor de pagamento.
 - Testar as telas no Android, iOS e navegador com os componentes renderizados.
 - Corrigir a chave de API da empresa incorporada ao aplicativo e validar as permissões efetivas no servidor.
