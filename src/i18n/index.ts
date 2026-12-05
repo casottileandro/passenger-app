@@ -117,6 +117,106 @@ const messages = {
             typeMessage: 'Type a message',
             send: 'Send',
         },
+        trips: {
+            canceledDate: 'Canceled · {date}',
+            noCharge: 'No charge',
+            title: 'Your trips',
+            loadFailure: "We couldn't load your trips. Check your connection and try again.",
+            loadingTrips: 'Loading your trips…',
+            noTrips: 'No trips yet',
+            emptyDetails: 'Your rides and receipts will show up here.',
+            bookRide: 'Book a ride',
+            tripFailure: "We couldn't load this trip. Check your connection and try again.",
+            loading: 'Loading…',
+            trip: 'Trip',
+            back: 'Back',
+            distanceTime: 'Distance and time',
+            finalFare: 'Final fare',
+            canceledDetails: "This ride was canceled. You weren't charged.",
+            fareUnavailable: "The fare for this trip isn't available.",
+            receipt: 'Receipt',
+            getHelp: 'Get help',
+            total: 'Total',
+            totalPaid: 'Total paid',
+            totalOwed: 'Total owed',
+            paidCash: 'Paid with cash',
+            paidCard: 'Paid by card',
+            cardNotCompleted: 'Card payment not completed',
+            receiptHeading: '{brand} receipt',
+            fromTo: '{pickup} to {dropoff}',
+            to: 'to {dropoff}',
+            copied: 'Receipt copied.',
+            shareFailure: "We couldn't share your receipt. Try again.",
+            shareReceipt: 'Share receipt',
+            reportProblem: 'Report a problem',
+            emailSubject: 'Trip on {date}',
+        },
+        places: {
+            title: 'Saved places',
+            home: 'Home',
+            work: 'Work',
+            loadFailure: "We couldn't load your places. Check your connection and try again.",
+            emptyDetails: 'Save the places you go most, so booking takes one tap.',
+            edit: 'Edit',
+            addPlace: 'Add a place',
+            editPlace: 'Edit place',
+            name: 'Name',
+            nameExample: 'Gym',
+            address: 'Address',
+            addressExample: '7 Mill Lane',
+            save: 'Save',
+            saveFailure: "We couldn't save this place. Try again.",
+            delete: 'Delete place',
+            deleteFailure: "We couldn't delete this place. Try again.",
+        },
+        account: {
+            deviceAppearance: 'Match device',
+            light: 'Light',
+            dark: 'Dark',
+            title: 'Account',
+            edit: 'Edit',
+            trips: 'Your trips',
+            tripsDetails: 'History and receipts',
+            places: 'Saved places',
+            placesDetails: 'Home, work and more',
+            appearance: 'Appearance',
+            change: 'Change',
+            help: 'Help',
+            contactBrand: 'Contact {brand}',
+            deleteAccount: 'Delete account',
+            deleteDetails: 'Removes your account and data',
+            signOut: 'Sign out',
+            profileTitle: 'Your details',
+            firstName: 'First name',
+            lastName: 'Last name',
+            optionalEmail: 'Email (optional)',
+            phone: 'Phone number',
+            save: 'Save',
+            saveFailure: "We couldn't save your details. Try again.",
+            deleteQuestion: 'Delete your account?',
+            deleteWarning: "This removes your profile and saved places, and you'll lose access to your trip history. You can't undo this.",
+            deleteFailure: "We couldn't delete your account. Try again.",
+            keepAccount: 'Keep my account',
+            helpIntro: 'Contact {brand} for help with a trip or your account.',
+            callBrand: 'Call {brand}',
+            emailSupport: 'Email support',
+            lostItem: 'Lost something?',
+            pastTripHelp: 'Get help with a past trip',
+            termsPrivacy: 'Terms and privacy',
+        },
+        shared: {
+            back: 'Back',
+            pickup: 'Pickup',
+            dropoff: 'Dropoff',
+            yourDriver: 'Your driver',
+            currentLocation: 'Current location',
+            driverPhoto: 'Driver photo',
+            sampleData: 'Sample data',
+            sampleDataAccessibility: 'Sample data, not connected to a server',
+            notAvailable: "This isn't available yet.",
+            locationUnavailable: 'Turn on location for this app to set your pickup.',
+            notConfigured: 'The service is unavailable. Try again later.',
+        },
     },
     'pt-BR': {
         auth: {
@@ -235,6 +335,106 @@ const messages = {
             typeMessage: 'Digite uma mensagem',
             send: 'Enviar',
         },
+        trips: {
+            canceledDate: 'Cancelada · {date}',
+            noCharge: 'Sem cobrança',
+            title: 'Suas corridas',
+            loadFailure: 'Não conseguimos carregar suas corridas. Confira sua conexão e tente novamente.',
+            loadingTrips: 'Carregando suas corridas…',
+            noTrips: 'Você ainda não fez corridas',
+            emptyDetails: 'Suas corridas e seus recibos aparecerão aqui.',
+            bookRide: 'Pedir uma corrida',
+            tripFailure: 'Não conseguimos carregar esta corrida. Confira sua conexão e tente novamente.',
+            loading: 'Carregando…',
+            trip: 'Corrida',
+            back: 'Voltar',
+            distanceTime: 'Distância e tempo',
+            finalFare: 'Valor final',
+            canceledDetails: 'Esta corrida foi cancelada. Você não foi cobrado.',
+            fareUnavailable: 'O valor desta corrida não está disponível.',
+            receipt: 'Recibo',
+            getHelp: 'Pedir ajuda',
+            total: 'Total',
+            totalPaid: 'Total pago',
+            totalOwed: 'Total a pagar',
+            paidCash: 'Pago em dinheiro',
+            paidCard: 'Pago com cartão',
+            cardNotCompleted: 'Pagamento com cartão não concluído',
+            receiptHeading: 'Recibo da {brand}',
+            fromTo: '{pickup} até {dropoff}',
+            to: 'até {dropoff}',
+            copied: 'Recibo copiado.',
+            shareFailure: 'Não conseguimos compartilhar seu recibo. Tente novamente.',
+            shareReceipt: 'Compartilhar recibo',
+            reportProblem: 'Relatar um problema',
+            emailSubject: 'Corrida de {date}',
+        },
+        places: {
+            title: 'Lugares salvos',
+            home: 'Casa',
+            work: 'Trabalho',
+            loadFailure: 'Não conseguimos carregar seus lugares. Confira sua conexão e tente novamente.',
+            emptyDetails: 'Salve os lugares que você frequenta para pedir corridas mais rapidamente.',
+            edit: 'Editar',
+            addPlace: 'Adicionar lugar',
+            editPlace: 'Editar lugar',
+            name: 'Nome',
+            nameExample: 'Academia',
+            address: 'Endereço',
+            addressExample: 'Rua Principal, 123',
+            save: 'Salvar',
+            saveFailure: 'Não conseguimos salvar este lugar. Tente novamente.',
+            delete: 'Excluir lugar',
+            deleteFailure: 'Não conseguimos excluir este lugar. Tente novamente.',
+        },
+        account: {
+            deviceAppearance: 'Seguir o aparelho',
+            light: 'Claro',
+            dark: 'Escuro',
+            title: 'Conta',
+            edit: 'Editar',
+            trips: 'Suas corridas',
+            tripsDetails: 'Histórico e recibos',
+            places: 'Lugares salvos',
+            placesDetails: 'Casa, trabalho e mais',
+            appearance: 'Aparência',
+            change: 'Alterar',
+            help: 'Ajuda',
+            contactBrand: 'Falar com {brand}',
+            deleteAccount: 'Excluir conta',
+            deleteDetails: 'Remove sua conta e seus dados',
+            signOut: 'Sair da conta',
+            profileTitle: 'Seus dados',
+            firstName: 'Nome',
+            lastName: 'Sobrenome',
+            optionalEmail: 'E-mail (opcional)',
+            phone: 'Número de telefone',
+            save: 'Salvar',
+            saveFailure: 'Não conseguimos salvar seus dados. Tente novamente.',
+            deleteQuestion: 'Excluir sua conta?',
+            deleteWarning: 'Seu perfil e seus lugares salvos serão removidos, e você perderá acesso ao histórico de corridas. Essa ação não pode ser desfeita.',
+            deleteFailure: 'Não conseguimos excluir sua conta. Tente novamente.',
+            keepAccount: 'Manter minha conta',
+            helpIntro: 'Fale com {brand} se precisar de ajuda com uma corrida ou com sua conta.',
+            callBrand: 'Ligar para {brand}',
+            emailSupport: 'Enviar e-mail ao suporte',
+            lostItem: 'Perdeu algum objeto?',
+            pastTripHelp: 'Peça ajuda sobre uma corrida anterior',
+            termsPrivacy: 'Termos e privacidade',
+        },
+        shared: {
+            back: 'Voltar',
+            pickup: 'Embarque',
+            dropoff: 'Destino',
+            yourDriver: 'Seu motorista',
+            currentLocation: 'Localização atual',
+            driverPhoto: 'Foto do motorista',
+            sampleData: 'Dados de demonstração',
+            sampleDataAccessibility: 'Dados de demonstração, sem conexão com um servidor',
+            notAvailable: 'Este recurso ainda não está disponível.',
+            locationUnavailable: 'Ative a localização do aplicativo para definir o local de embarque.',
+            notConfigured: 'O serviço está indisponível. Tente novamente mais tarde.',
+        },
     },
 } as const;
 
@@ -243,6 +443,10 @@ export type AuthMessage = keyof typeof messages.en.auth;
 export type BookingMessage = keyof typeof messages.en.booking;
 export type RideMessage = keyof typeof messages.en.ride;
 export type ChatMessage = keyof typeof messages.en.chat;
+export type TripsMessage = keyof typeof messages.en.trips;
+export type PlacesMessage = keyof typeof messages.en.places;
+export type AccountMessage = keyof typeof messages.en.account;
+export type SharedMessage = keyof typeof messages.en.shared;
 
 export function resolveLocale(deviceLocale: string): Locale {
     return /^pt(?:[-_]|$)/i.test(deviceLocale) ? 'pt-BR' : 'en';
@@ -274,4 +478,25 @@ export function rideText(key: RideMessage, values: Record<string, string> = {}, 
 
 export function chatText(key: ChatMessage, values: Record<string, string> = {}, locale: Locale = deviceLocale()): string {
     return interpolate(messages[locale].chat[key], values);
+}
+
+export function tripsText(key: TripsMessage, values: Record<string, string> = {}, locale: Locale = deviceLocale()): string {
+    return interpolate(messages[locale].trips[key], values);
+}
+
+export function placesText(key: PlacesMessage, values: Record<string, string> = {}, locale: Locale = deviceLocale()): string {
+    return interpolate(messages[locale].places[key], values);
+}
+
+/** Keep the saved name intact in API requests; translate only its display label. */
+export function savedPlaceText(name: string, saved?: 'home' | 'work' | 'custom', locale: Locale = deviceLocale()): string {
+    return saved === 'home' || saved === 'work' ? placesText(saved, {}, locale) : name;
+}
+
+export function accountText(key: AccountMessage, values: Record<string, string> = {}, locale: Locale = deviceLocale()): string {
+    return interpolate(messages[locale].account[key], values);
+}
+
+export function sharedText(key: SharedMessage, values: Record<string, string> = {}, locale: Locale = deviceLocale()): string {
+    return interpolate(messages[locale].shared[key], values);
 }
