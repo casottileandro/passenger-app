@@ -6,7 +6,7 @@ import { useTheme, XStack, YStack } from 'tamagui';
 import { BrandLogo } from '../branding/BrandLogo';
 import { componentSlot } from '../extensions/components/component-slot';
 import type { ComponentPropsMap } from '../extensions/components/types';
-import { bookingText } from '../i18n';
+import { bookingText, savedPlaceText } from '../i18n';
 import type { RootStack } from '../navigation';
 import { failureText } from '../services/errors';
 import type { PaymentMethod, Place, Quote } from '../services/types';
@@ -84,7 +84,7 @@ export function HomeScreen({ navigation }: NativeStackScreenProps<RootStack, 'Ho
                                     <Icon name={place.saved === 'home' ? 'home' : place.saved === 'work' ? 'work' : 'pin'} size={20} color={theme.ink.val} />
                                 </YStack>
                                 <YStack flex={1}>
-                                    <T variant='strong' fontWeight='700'>{place.name}</T>
+                                    <T variant='strong' fontWeight='700'>{savedPlaceText(place.name, place.saved)}</T>
                                     <T variant='caption' tone='$sub' fontWeight='400' numberOfLines={1}>{place.detail}</T>
                                 </YStack>
                             </XStack>
@@ -154,7 +154,7 @@ export function DestinationScreen({ navigation }: NativeStackScreenProps<RootSta
                     <Row
                         key={place.id}
                         testID='place-row'
-                        title={place.name}
+                        title={savedPlaceText(place.name, place.saved)}
                         subtitle={place.detail}
                         icon={place.saved === 'home' ? 'home' : place.saved === 'work' ? 'work' : 'pin'}
                         last={index === results.length - 1}
