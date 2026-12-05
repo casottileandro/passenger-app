@@ -15,7 +15,12 @@ Exibir ao passageiro o preço estimado, sua composição e a regra do preço fin
 
 ## Proposta manual: contrato mínimo
 
-O mesmo mecanismo pode atender a uma corrida iniciada pelo motorista ou a uma solicitação já aberta pelo passageiro. A escolha do primeiro fluxo de interface ainda precisa ser definida.
+Os dois caminhos fazem parte do produto:
+
+- **Motorista inicia:** no Navigator, cria origem, destino e valor, escolhe o passageiro e envia uma proposta. A criação não confirma nem inicia a corrida. O passageiro recebe a proposta no Passenger e aceita ou recusa.
+- **Passageiro inicia:** no Passenger, solicita a corrida e pode receber uma proposta de valor do motorista no Navigator. Essa resposta requer aceite do passageiro antes de vincular o novo preço. A cotação automática continua disponível como modalidade própria; a proposta manual não altera silenciosamente a cotação original.
+
+Ambos convergem no mesmo registro de proposta, validação de identidade, consentimento, pagamento e histórico. Uma solicitação pendente de proposta não deve entrar no fluxo atual de `dispatch` que permite ao motorista iniciar a viagem apenas aceitando uma oferta de trabalho.
 
 1. Motorista autenticado e autorizado cria uma proposta vinculada a uma ordem da mesma empresa, com origem, destino, moeda BRL, preço da corrida em centavos, categoria, prazo de validade e identificador de idempotência. Nunca aceitar valor, motorista ou cliente enviado pelo aplicativo sem validar identidade e vínculo no servidor.
 2. Servidor guarda a proposta em `pending`, calcula separadamente eventual taxa do aplicativo e entrega ao passageiro identificado. Enviar SMS/push apenas como aviso; o link, por si só, não aceita o preço. Uma ordem criada pelo motorista deve aguardar aceite e não entrar na rota como corrida confirmada antes disso.
@@ -27,6 +32,5 @@ Estados sugeridos: `pending` → `accepted` / `declined` / `expired` / `revoked`
 
 ## Pendências de decisão
 
-- Fluxo inicial: motorista cria corrida e a envia ao passageiro, motorista propõe novo valor para solicitação do passageiro, ou ambos.
 - Parâmetros concretos e limites de preço por categoria/área; política para pedágios, espera, mudança de rota e cancelamento.
 - Taxa do aplicativo e provedor de cartão, inclusive quem recebe e repassa o valor da corrida.
