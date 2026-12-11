@@ -33,7 +33,7 @@ const ClassCard = componentSlot('booking.classCard', function DefaultClassCard({
 
 /** R7. */
 export function HomeScreen({ navigation }: NativeStackScreenProps<RootStack, 'Home'>) {
-    const { service, profile, setDropoff, ride } = useApp();
+    const { service, profile, setDropoff, ride, openAcceptedRide } = useApp();
     const theme = useTheme();
     const [pickup, setPickup] = useState<Place>();
 
@@ -77,6 +77,9 @@ export function HomeScreen({ navigation }: NativeStackScreenProps<RootStack, 'Ho
             if (payment) {
                 const accepted = await service.acceptFareProposal(offer.id, payment);
                 setAcceptedOrder(accepted.order_id ?? undefined);
+                if (accepted.order_id) {
+                    await openAcceptedRide(accepted.order_id).catch(() => false);
+                }
             } else {
                 await service.declineFareProposal(offer.id);
             }
