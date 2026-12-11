@@ -24,13 +24,13 @@ Este arquivo registra as mudanças do aplicativo de passageiros feitas neste pro
 ### 2026-12-11
 
 - A tela inicial consulta propostas pendentes feitas por motoristas para o passageiro autenticado e atualiza a lista enquanto está aberta. Exibe percurso, total em reais e validade; permite aceitar com Pix direto ao motorista ou dinheiro, ou recusar.
-- O aceite usa a rota transacional do FleetOps e exibe o identificador da corrida criada. Ainda não abre o acompanhamento da viagem porque o servidor precisa concluir a etapa de despacho e notificação ao motorista.
+- O aceite usa a rota transacional do FleetOps e exibe o identificador da corrida criada. O servidor agora persiste a corrida despachada para o motorista designado e agenda o evento após o commit; ainda faltam testar a entrega da notificação e abrir o acompanhamento no aplicativo.
 - Teste de contrato verifica token de passageiro, valor vindo do servidor e meio de pagamento enviado; lint, tipos, testes e build web passaram no check do CI 48805655970. Builds Android/iOS ainda em andamento. O check Dependency Review recebe 403 Forbidden da API do GitHub no fork.
 
 ### Pendente antes de publicar
 
 - Definir os parâmetros da tarifa automática (taxa inicial, distância, tempo, mínimo e eventuais adicionais) e distinguir valor da corrida da taxa cobrada do passageiro no cartão.
-- Concluir a interface do Navigator para criar e enviar ofertas, o despacho/notificação após o aceite e o acompanhamento da corrida no Passenger; implementar também a proposta em resposta a uma solicitação já feita pelo passageiro.
+- Concluir a interface do Navigator para criar e enviar ofertas, validar a entrega da notificação após o aceite e abrir o acompanhamento da corrida no Passenger; implementar também a proposta em resposta a uma solicitação já feita pelo passageiro.
 - Tratar mensagens vindas do servidor, textos técnicos de serviços e revisar a tradução do provedor real de pagamento.
 - Testar as telas no Android, iOS e navegador com os componentes renderizados.
 - Corrigir a chave de API da empresa incorporada ao aplicativo e validar as permissões efetivas no servidor.
