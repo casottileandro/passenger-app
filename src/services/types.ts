@@ -8,7 +8,7 @@ export type Place = {
     saved?: 'home' | 'work' | 'custom';
 };
 
-export type PaymentMethod = 'cash' | 'card';
+export type PaymentMethod = 'cash' | 'card' | 'pix_direct';
 
 /** A driver's fixed fare offered to this passenger, before an order exists. Amounts are BRL cents. */
 export type FareProposal = {
@@ -154,6 +154,8 @@ export interface RideService {
     requestRide(args: { pickup: Place; dropoff: Place; quote: Quote; payment: PaymentMethod }, onUpdate: (ride: Ride) => void): Promise<Ride>;
     /** The rider's ride still under way, followed again after the app restarts. */
     activeRide(onUpdate: (ride: Ride) => void): Promise<Ride | undefined>;
+    /** Opens a confirmed order owned by the signed-in passenger. */
+    rideById(orderId: string, onUpdate: (ride: Ride) => void): Promise<Ride | undefined>;
     cancelRide(rideId: string): Promise<void>;
     rateDriver(rideId: string, stars: number, comment?: string): Promise<void>;
     /** A link someone else can open to follow the trip live. */
