@@ -185,10 +185,31 @@ const toTrip = (order: OrderResource, quote?: QuoteResource): Trip | undefined =
         pickup,
         dropoff,
         route: [pickup.location, dropoff.location],
-        payment: method === 'cash' || method === 'card' ? method : undefined,
+        payment: method === 'cash' || method === 'card' || method === 'pix_direct' ? method : undefined,
         paid: order.payment_status === 'paid' ? true : undefined,
         fare: toFare(order, '', quote),
         summary: toSummary(order),
+    };
+};
+
+const isPassengerRide = (order: OrderResource, orderConfig: string) =>
+    order.type === orderConfig || order.type === 'driver-fare' || order.type === 'driver_fare';
+
+const toActiveRide = (order: OrderResource): Ride | undefined => {
+    const pickup = toPlace(order.payload?.pickup);
+    const dropoff = toPlace(order.payload?.dropoff);
+    if (!order.dispatched || isOver(rideStatus(order)) || !pickup || !dropoff) {
+        return undefined;
+    }
+    const method = order.payload?.payment_method;
+    return {
+        id: order.id,
+        status: rideStatus(order),
+        pickup,
+        dropoff,
+        quote: { id: '', className: order.purchase_rate?.service_name ?? '', fare: toFare(order, '')?.total ?? '' },
+        payment: method === 'card' ? 'card' : method === 'pix_direct' ? 'pix_direct' : 'cash',
+        route: [pickup.location, dropoff.location],
     };
 };
 
@@ -479,23 +500,18 @@ export function createFleetbaseService({ host, key, orderConfig = 'passenger', p
         },
         async activeRide(onUpdate) {
             const orders = await asRider<OrderResource[]>((api, options) => api.get('customers/orders', { limit: 10, sort: '-created_at' }, options));
-            const order = orders.find((candidate) => candidate.type === orderConfig && candidate.dispatched && !isOver(rideStatus(candidate)));
-            const pickup = toPlace(order?.payload?.pickup);
-            const dropoff = toPlace(order?.payload?.dropoff);
-            if (!order || !pickup || !dropoff) {
-                return undefined;
+            const ride = orders.filter((candidate) => isPassengerRide(candidate, orderConfig)).flatMap((candidate) => toActiveRide(candidate) ?? [])[0];
+            if (ride) {
+                watchRide(ride, onUpdate);
             }
-            const method = order.payload?.payment_method;
-            const ride: Ride = {
-                id: order.id,
-                status: rideStatus(order),
-                pickup,
-                dropoff,
-                quote: { id: '', className: order.purchase_rate?.service_name ?? '', fare: toFare(order, '')?.total ?? '' },
-                payment: method === 'card' ? 'card' : 'cash',
-                route: [pickup.location, dropoff.location],
-            };
-            watchRide(ride, onUpdate);
+            return ride;
+        },
+        async rideById(orderId, onUpdate) {
+            const order = await asRider<OrderResource>((api, options) => api.get(`customers/orders/${encodeURIComponent(orderId)}`, {}, options));
+            const ride = isPassengerRide(order, orderConfig) ? toActiveRide(order) : undefined;
+            if (ride) {
+                watchRide(ride, onUpdate);
+            }
             return ride;
         },
         async cancelRide(rideId) {
@@ -556,7 +572,7 @@ export function createFleetbaseService({ host, key, orderConfig = 'passenger', p
         async trips() {
             const orders = await asRider<OrderResource[]>((api, options) => api.get('customers/orders', { limit: 50 }, options));
             return orders
-                .filter((order) => order.type === orderConfig)
+                .filter((order) => isPassengerRide(order, orderConfig))
                 .flatMap((order) => toTrip(order) ?? [])
                 .sort((a, b) => b.date.localeCompare(a.date));
         },
