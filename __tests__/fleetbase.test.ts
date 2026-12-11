@@ -380,6 +380,33 @@ describe('a ride', () => {
         await expect(service.activeRide(onUpdate)).resolves.toBeUndefined();
     });
 
+    test('a confirmed driver fare resumes with direct Pix after restart and opens by order id', async () => {
+        const fareOrder = {
+            id: 'order_fixed', type: 'driver-fare', dispatched: true, status: 'dispatched',
+            created_at: '2026-12-11T18:00:00Z',
+            purchase_rate: { amount: 2500, currency: 'BRL', service_name: 'Tarifa proposta' },
+            payload: {
+                pickup: place('Oratórios', -42.9, -20.4),
+                dropoff: place('Ponte Nova', -42.8, -20.4),
+                payment_method: 'pix_direct',
+            },
+        };
+        const { service, sent } = await signedIn({
+            'GET customers/orders': () => [200, [fareOrder]],
+            'GET customers/orders/order_fixed': () => [200, fareOrder],
+        });
+        const onUpdate = jest.fn();
+        await expect(service.activeRide(onUpdate)).resolves.toMatchObject({
+            id: 'order_fixed', payment: 'pix_direct', status: 'searching',
+            quote: { fare: expect.stringContaining('25') },
+        });
+        await expect(service.rideById('order_fixed', onUpdate)).resolves.toMatchObject({
+            id: 'order_fixed', payment: 'pix_direct',
+        });
+        expect(sent.slice(1).every((call) => call.headers.get('Customer-Token') === 'rider-token')).toBe(true);
+        expect(sent.some((call) => call.url.endsWith('customers/orders/order_fixed'))).toBe(true);
+    });
+
     test('a class that can no longer be priced is not booked', async () => {
         const { service, sent } = await signedIn({ 'GET service-quotes': () => [200, []] });
         await expect(service.requestRide({ pickup, dropoff, quote: economy, payment: 'cash' }, () => {})).rejects.toThrow('no longer available');
