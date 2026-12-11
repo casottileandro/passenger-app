@@ -10,6 +10,22 @@ export type Place = {
 
 export type PaymentMethod = 'cash' | 'card';
 
+/** A driver's fixed fare offered to this passenger, before an order exists. Amounts are BRL cents. */
+export type FareProposal = {
+    id: string;
+    origin: 'driver_initiated' | 'passenger_request';
+    status: 'pending' | 'accepted' | 'declined' | 'revoked' | 'expired';
+    order_id: string | null;
+    fare_amount: number;
+    customer_fee: number;
+    total: number;
+    currency: 'BRL';
+    pickup: { latitude: number; longitude: number; label: string };
+    dropoff: { latitude: number; longitude: number; label: string };
+    expires_at: string;
+    version: number;
+};
+
 /** An estimate for one car class. Fares are always estimates until the trip ends. */
 export type Quote = {
     id: string;
@@ -132,6 +148,9 @@ export interface RideService {
     deletePlace(placeId: string): Promise<void>;
     searchPlaces(query: string): Promise<Place[]>;
     quotes(pickup: Place, dropoff: Place): Promise<Quote[]>;
+    pendingFareProposals(): Promise<FareProposal[]>;
+    acceptFareProposal(id: string, payment: 'cash' | 'pix_direct'): Promise<FareProposal>;
+    declineFareProposal(id: string): Promise<FareProposal>;
     requestRide(args: { pickup: Place; dropoff: Place; quote: Quote; payment: PaymentMethod }, onUpdate: (ride: Ride) => void): Promise<Ride>;
     /** The rider's ride still under way, followed again after the app restarts. */
     activeRide(onUpdate: (ride: Ride) => void): Promise<Ride | undefined>;
