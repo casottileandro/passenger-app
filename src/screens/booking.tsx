@@ -6,10 +6,10 @@ import { useTheme, XStack, YStack } from 'tamagui';
 import { BrandLogo } from '../branding/BrandLogo';
 import { componentSlot } from '../extensions/components/component-slot';
 import type { ComponentPropsMap } from '../extensions/components/types';
-import { bookingText, savedPlaceText } from '../i18n';
+import { bookingText, deviceLocale, savedPlaceText } from '../i18n';
 import type { RootStack } from '../navigation';
 import { failureText } from '../services/errors';
-import type { PaymentMethod, Place, Quote } from '../services/types';
+import type { FareProposal, PaymentMethod, Place, Quote } from '../services/types';
 import { useApp } from '../state/AppContext';
 import { Banner, BottomStack, Button, Card, Field, floating, Icon, RoundButton, Row, Screen, T, TopStack } from '../ui';
 import { RideMap } from '../ui/RideMap';
@@ -46,6 +46,49 @@ export function HomeScreen({ navigation }: NativeStackScreenProps<RootStack, 'Ho
     }, [rideId, navigation]);
     const [saved, setSaved] = useState<Place[]>([]);
     const [error, setError] = useState<string>();
+    const [offers, setOffers] = useState<FareProposal[]>([]);
+    const [offerError, setOfferError] = useState<string>();
+    const [offerBusy, setOfferBusy] = useState(false);
+    const [acceptedOrder, setAcceptedOrder] = useState<string>();
+
+    const refreshOffers = useCallback(async () => {
+        try {
+            const pending = await service.pendingFareProposals();
+            setOffers(pending);
+            setOfferError(undefined);
+        } catch (cause) {
+            setOfferError(failureText(cause, bookingText('offerFailure')));
+        }
+    }, [service]);
+
+    useFocusEffect(
+        useCallback(() => {
+            refreshOffers();
+            const timer = setInterval(refreshOffers, 15000);
+            return () => clearInterval(timer);
+        }, [refreshOffers])
+    );
+
+    const decideOffer = async (offer: FareProposal, payment?: 'cash' | 'pix_direct') => {
+        if (offerBusy) return;
+        setOfferBusy(true);
+        setOfferError(undefined);
+        try {
+            if (payment) {
+                const accepted = await service.acceptFareProposal(offer.id, payment);
+                setAcceptedOrder(accepted.order_id ?? undefined);
+            } else {
+                await service.declineFareProposal(offer.id);
+            }
+            setOffers((current) => current.filter((item) => item.id !== offer.id));
+            await refreshOffers();
+        } catch (cause) {
+            setOfferError(failureText(cause, bookingText('offerDecisionFailure')));
+            await refreshOffers();
+        } finally {
+            setOfferBusy(false);
+        }
+    };
 
     useEffect(() => {
         service.currentPickup().then(setPickup).catch((cause) => setError(failureText(cause, bookingText('locationFailure'))));
@@ -76,6 +119,19 @@ export function HomeScreen({ navigation }: NativeStackScreenProps<RootStack, 'Ho
             </TopStack>
             <BottomStack>
                 {error ? <Banner tone='danger' text={error} /> : null}
+                {acceptedOrder ? <Banner tone='ok' text={bookingText('offerAccepted', { order: acceptedOrder })} /> : null}
+                {offerError ? <Banner tone='danger' text={offerError} /> : null}
+                {offers[0] ? (
+                    <Card gap={8}>
+                        <T variant='strong'>{bookingText('offeredFare')}</T>
+                        <T variant='secondary'>{bookingText('offerRoute', { pickup: offers[0].pickup.label, dropoff: offers[0].dropoff.label })}</T>
+                        <T variant='title'>{bookingText('offerTotal', { amount: new Intl.NumberFormat(deviceLocale(), { style: 'currency', currency: 'BRL' }).format(offers[0].total / 100) })}</T>
+                        <T variant='caption' tone='$sub'>{bookingText('offerExpires', { time: new Date(offers[0].expires_at).toLocaleTimeString(deviceLocale(), { hour: '2-digit', minute: '2-digit' }) })}</T>
+                        <Button testID='offer-accept-pix' label={bookingText('offerPix')} onPress={() => decideOffer(offers[0], 'pix_direct')} disabled={offerBusy} />
+                        <Button testID='offer-accept-cash' label={bookingText('offerCash')} onPress={() => decideOffer(offers[0], 'cash')} disabled={offerBusy} />
+                        <Button testID='offer-decline' label={bookingText('offerDecline')} onPress={() => decideOffer(offers[0])} disabled={offerBusy} />
+                    </Card>
+                ) : null}
                 <XStack gap={8}>
                     {saved.slice(0, 2).map((place) => (
                         <Pressable key={place.id} testID={`home-place-${place.saved}`} style={{ flex: 1 }} accessibilityRole='button' onPress={() => goTo(place)}>
