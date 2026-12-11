@@ -1,9 +1,10 @@
 import Fleetbase from '@fleetbase/sdk';
 import { Platform } from 'react-native';
-import { NotConfiguredError } from './errors';
+import { deviceLocale, fareLineText, sharedText } from '../i18n';
+import { AddressNotFoundError, NotConfiguredError, QuoteExpiredError } from './errors';
 import { currentPosition } from './location';
 import { clearSession, readSession, saveSession, type Session } from './session';
-import type { ChatMessage, Coordinate, Driver, FinalFare, Place, Profile, Quote, Ride, RideService, RideSettings, RideStatus, Trip } from './types';
+import type { ChatMessage, Coordinate, Driver, FinalFare, FareProposal, Place, Profile, Quote, Ride, RideService, RideSettings, RideStatus, Trip } from './types';
 
 type CustomerResource = { name?: string; phone?: string; email?: string | null; token?: string };
 
@@ -142,7 +143,7 @@ const toPlace = (resource?: PlaceResource | null): Place | undefined => {
 
 /** Amounts are in the currency's smallest unit, so yen has no cents to divide out. */
 const formatMoney = (amount: number, currency: string) => {
-    const format = new Intl.NumberFormat(undefined, { style: 'currency', currency });
+    const format = new Intl.NumberFormat(deviceLocale(), { style: 'currency', currency });
     return format.format(amount / 10 ** (format.resolvedOptions().maximumFractionDigits ?? 2));
 };
 
@@ -152,7 +153,7 @@ const toSummary = (order: OrderResource) => {
     if (!distance || !time) {
         return undefined;
     }
-    return `${(distance / 1000).toFixed(1)} km · ${Math.round(time / 60)} min`;
+    return `${(distance / 1000).toLocaleString(deviceLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km · ${Math.round(time / 60)} min`;
 };
 
 /** What the order costs: its purchase rate's amount, and the lines of its service quote when they were read. */
@@ -165,7 +166,7 @@ const toFare = (order: OrderResource, estimate: string, quote?: QuoteResource): 
     return {
         total: formatMoney(amount, currency),
         estimate,
-        lines: (quote?.items ?? []).map((item) => ({ label: item.details || item.code || '', amount: formatMoney(item.amount, currency) })),
+        lines: (quote?.items ?? []).map((item) => ({ label: fareLineText(item.details, item.code), amount: formatMoney(item.amount, currency) })),
     };
 };
 
@@ -184,10 +185,31 @@ const toTrip = (order: OrderResource, quote?: QuoteResource): Trip | undefined =
         pickup,
         dropoff,
         route: [pickup.location, dropoff.location],
-        payment: method === 'cash' || method === 'card' ? method : undefined,
+        payment: method === 'cash' || method === 'card' || method === 'pix_direct' ? method : undefined,
         paid: order.payment_status === 'paid' ? true : undefined,
         fare: toFare(order, '', quote),
         summary: toSummary(order),
+    };
+};
+
+const isPassengerRide = (order: OrderResource, orderConfig: string) =>
+    order.type === orderConfig || order.type === 'driver-fare' || order.type === 'driver_fare';
+
+const toActiveRide = (order: OrderResource): Ride | undefined => {
+    const pickup = toPlace(order.payload?.pickup);
+    const dropoff = toPlace(order.payload?.dropoff);
+    if (!order.dispatched || isOver(rideStatus(order)) || !pickup || !dropoff) {
+        return undefined;
+    }
+    const method = order.payload?.payment_method;
+    return {
+        id: order.id,
+        status: rideStatus(order),
+        pickup,
+        dropoff,
+        quote: { id: '', className: order.purchase_rate?.service_name ?? '', fare: toFare(order, '')?.total ?? '' },
+        payment: method === 'card' ? 'card' : method === 'pix_direct' ? 'pix_direct' : 'cash',
+        route: [pickup.location, dropoff.location],
     };
 };
 
@@ -287,7 +309,7 @@ export function createFleetbaseService({ host, key, orderConfig = 'passenger', p
                 const found = await asRider<PlaceResource[]>((api, options) => api.get('customers/geocode', location, options)).catch(() => []);
                 const address = toPlace(found[0]);
                 // A pickup without a street name is still a pickup, so a failed lookup doesn't stop it.
-                return { id: CURRENT_LOCATION, name: address?.name || 'Current location', detail: address?.detail ?? '', location };
+                return { id: CURRENT_LOCATION, name: address?.name || sharedText('currentLocation'), detail: address?.detail ?? '', location };
             });
             const entry = { at: Date.now(), place };
             pickup = entry;
@@ -416,7 +438,7 @@ export function createFleetbaseService({ host, key, orderConfig = 'passenger', p
             const found = await asRider<PlaceResource[]>((api, options) => api.get('customers/geocode', { query: address }, options));
             const location = toPlace(found[0])?.location;
             if (!location) {
-                throw new Error("We couldn't find that address. Try adding the city.");
+                throw new AddressNotFoundError();
             }
             const body = { name, street1: address, ...location };
             const saved = await asRider<PlaceResource>((api, options) => (id ? api.put(`customers/places/${id}`, body, options) : api.post('customers/places', body, options)));
@@ -448,11 +470,25 @@ export function createFleetbaseService({ host, key, orderConfig = 'passenger', p
                 })
             );
         },
+        async pendingFareProposals() {
+            const result = await asRider<{ data: FareProposal[] }>((api, options) => api.get('customers/fare-proposals', {}, options));
+            return result.data;
+        },
+        async acceptFareProposal(id, payment) {
+            return asRider<FareProposal>((api, options) =>
+                api.post(`customers/fare-proposals/${encodeURIComponent(id)}/accept`, { payment_method: payment }, options)
+            );
+        },
+        async declineFareProposal(id) {
+            return asRider<FareProposal>((api, options) =>
+                api.post(`customers/fare-proposals/${encodeURIComponent(id)}/decline`, {}, options)
+            );
+        },
         async requestRide({ pickup: from, dropoff: to, quote, payment }, onUpdate) {
             // Previews can't be booked, so the chosen class is priced again as a fare the order can hold.
             const [stored] = (await adapter().get('service-quotes', { pickup: placeParam(from), dropoff: placeParam(to), service: quote.id })) as QuoteResource[];
             if (!stored?.id) {
-                throw new Error('That option is no longer available. Choose another.');
+                throw new QuoteExpiredError();
             }
             const order = await asRider<OrderResource>((api, options) =>
                 api.post('customers/orders', { type: orderConfig, service_quote: stored.id, pickup: placeInput(from), dropoff: placeInput(to), payment_method: payment }, options)
@@ -464,23 +500,18 @@ export function createFleetbaseService({ host, key, orderConfig = 'passenger', p
         },
         async activeRide(onUpdate) {
             const orders = await asRider<OrderResource[]>((api, options) => api.get('customers/orders', { limit: 10, sort: '-created_at' }, options));
-            const order = orders.find((candidate) => candidate.type === orderConfig && candidate.dispatched && !isOver(rideStatus(candidate)));
-            const pickup = toPlace(order?.payload?.pickup);
-            const dropoff = toPlace(order?.payload?.dropoff);
-            if (!order || !pickup || !dropoff) {
-                return undefined;
+            const ride = orders.filter((candidate) => isPassengerRide(candidate, orderConfig)).flatMap((candidate) => toActiveRide(candidate) ?? [])[0];
+            if (ride) {
+                watchRide(ride, onUpdate);
             }
-            const method = order.payload?.payment_method;
-            const ride: Ride = {
-                id: order.id,
-                status: rideStatus(order),
-                pickup,
-                dropoff,
-                quote: { id: '', className: order.purchase_rate?.service_name ?? '', fare: toFare(order, '')?.total ?? '' },
-                payment: method === 'card' ? 'card' : 'cash',
-                route: [pickup.location, dropoff.location],
-            };
-            watchRide(ride, onUpdate);
+            return ride;
+        },
+        async rideById(orderId, onUpdate) {
+            const order = await asRider<OrderResource>((api, options) => api.get(`customers/orders/${encodeURIComponent(orderId)}`, {}, options));
+            const ride = isPassengerRide(order, orderConfig) ? toActiveRide(order) : undefined;
+            if (ride) {
+                watchRide(ride, onUpdate);
+            }
             return ride;
         },
         async cancelRide(rideId) {
@@ -541,7 +572,7 @@ export function createFleetbaseService({ host, key, orderConfig = 'passenger', p
         async trips() {
             const orders = await asRider<OrderResource[]>((api, options) => api.get('customers/orders', { limit: 50 }, options));
             return orders
-                .filter((order) => order.type === orderConfig)
+                .filter((order) => isPassengerRide(order, orderConfig))
                 .flatMap((order) => toTrip(order) ?? [])
                 .sort((a, b) => b.date.localeCompare(a.date));
         },

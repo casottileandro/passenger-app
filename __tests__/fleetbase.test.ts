@@ -1,4 +1,5 @@
 import { createFleetbaseService } from '../src/services/fleetbase';
+import { AddressNotFoundError } from '../src/services/errors';
 import { clearSession, readSession } from '../src/services/session';
 
 jest.mock('../src/services/location', () => ({ currentPosition: jest.fn(async () => ({ latitude: 1.28, longitude: 103.85 })) }));
@@ -233,7 +234,7 @@ test('saving a place finds the address, then stores it for this rider', async ()
 
 test('an address that cannot be found is not saved', async () => {
     const { service, sent } = await signedIn({ 'GET customers/geocode': () => [200, []] });
-    await expect(service.savePlace({ name: 'Gym', address: 'nowhere' })).rejects.toThrow("couldn't find that address");
+    await expect(service.savePlace({ name: 'Gym', address: 'nowhere' })).rejects.toBeInstanceOf(AddressNotFoundError);
     expect(sent.some((request) => request.method === 'POST' && request.url.endsWith('customers/places'))).toBe(false);
 });
 
@@ -379,6 +380,33 @@ describe('a ride', () => {
         await expect(service.activeRide(onUpdate)).resolves.toBeUndefined();
     });
 
+    test('a confirmed driver fare resumes with direct Pix after restart and opens by order id', async () => {
+        const fareOrder = {
+            id: 'order_fixed', type: 'driver-fare', dispatched: true, status: 'dispatched',
+            created_at: '2026-12-11T18:00:00Z',
+            purchase_rate: { amount: 2500, currency: 'BRL', service_name: 'Tarifa proposta' },
+            payload: {
+                pickup: place('Oratórios', -42.9, -20.4),
+                dropoff: place('Ponte Nova', -42.8, -20.4),
+                payment_method: 'pix_direct',
+            },
+        };
+        const { service, sent } = await signedIn({
+            'GET customers/orders': () => [200, [fareOrder]],
+            'GET customers/orders/order_fixed': () => [200, fareOrder],
+        });
+        const onUpdate = jest.fn();
+        await expect(service.activeRide(onUpdate)).resolves.toMatchObject({
+            id: 'order_fixed', payment: 'pix_direct', status: 'searching',
+            quote: { fare: expect.stringContaining('25') },
+        });
+        await expect(service.rideById('order_fixed', onUpdate)).resolves.toMatchObject({
+            id: 'order_fixed', payment: 'pix_direct',
+        });
+        expect(sent.slice(1).every((call) => call.headers.get('Customer-Token') === 'rider-token')).toBe(true);
+        expect(sent.some((call) => call.url.endsWith('customers/orders/order_fixed'))).toBe(true);
+    });
+
     test('a class that can no longer be priced is not booked', async () => {
         const { service, sent } = await signedIn({ 'GET service-quotes': () => [200, []] });
         await expect(service.requestRide({ pickup, dropoff, quote: economy, payment: 'cash' }, () => {})).rejects.toThrow('no longer available');
@@ -475,4 +503,30 @@ test('without a push app key the token is registered for the install-wide push s
     const { service, sent } = await signedIn({ 'POST customers/register-device': () => [200, { status: 'ok' }] });
     await service.registerDevice({ token: 'fcm-token', platform: 'android' });
     expect(sent[sent.length - 1].body).toEqual({ token: 'fcm-token', platform: 'android' });
+});
+
+test('driver fare offers use the rider token, preserve server totals and send only chosen direct payment', async () => {
+    const offer = {
+        id: 'proposal-1', origin: 'driver_initiated', status: 'pending', order_id: null,
+        fare_amount: 2500, customer_fee: 0, total: 2500, currency: 'BRL',
+        pickup: { latitude: -20.4, longitude: -42.9, label: 'Oratórios' },
+        dropoff: { latitude: -20.4, longitude: -42.8, label: 'Ponte Nova' },
+        expires_at: '2026-12-11T18:00:00Z', version: 1,
+    };
+    const { service, sent } = await signedIn({
+        'GET customers/fare-proposals': () => [200, { data: [offer] }],
+        'POST customers/fare-proposals/proposal-1/accept': () => [200, { ...offer, status: 'accepted', order_id: 'order_123' }],
+        'POST customers/fare-proposals/proposal-1/decline': () => [200, { ...offer, status: 'declined' }],
+    });
+
+    await expect(service.pendingFareProposals()).resolves.toEqual([offer]);
+    await expect(service.acceptFareProposal('proposal-1', 'pix_direct')).resolves.toMatchObject({ order_id: 'order_123', total: 2500 });
+    await expect(service.declineFareProposal('proposal-1')).resolves.toMatchObject({ status: 'declined' });
+    expect(sent.slice(1).map((call) => [call.method, call.url.split('/').slice(-2).join('/'), call.body?.payment_method])).toEqual([
+        ['GET', 'customers/fare-proposals', undefined],
+        ['POST', 'proposal-1/accept', 'pix_direct'],
+        ['POST', 'proposal-1/decline', undefined],
+    ]);
+    expect(sent.slice(1).every((call) => call.headers.get('Customer-Token') === 'rider-token')).toBe(true);
+    expect(sent[2].body).toEqual({ payment_method: 'pix_direct' });
 });

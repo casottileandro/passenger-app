@@ -30,6 +30,7 @@ type AppState = {
     setDropoff: (place: Place) => void;
     ride?: Ride;
     requestRide: (args: { pickup: Place; quote: Quote; payment: PaymentMethod }) => Promise<void>;
+    openAcceptedRide: (orderId: string) => Promise<boolean>;
     cancelRide: () => Promise<void>;
     clearRide: () => void;
     /** Emergency and support contacts: the operator's settings, else the brand's. */
@@ -147,6 +148,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         [dropoff]
     );
 
+    const openAcceptedRide = useCallback(async (orderId: string) => {
+        const confirmed = await service.rideById(orderId, setRide);
+        if (confirmed) {
+            setRide(confirmed);
+        }
+        return Boolean(confirmed);
+    }, []);
+
     const cancelRide = useCallback(async () => {
         if (ride) {
             await service.cancelRide(ride.id);
@@ -172,11 +181,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             setDropoff,
             ride,
             requestRide,
+            openAcceptedRide,
             cancelRide,
             clearRide: () => setRide(undefined),
             contacts,
         }),
-        [ready, profile, signIn, updateProfile, signOut, deleteAccount, appearance, setAppearance, scheme, dropoff, ride, requestRide, cancelRide, contacts]
+        [ready, profile, signIn, updateProfile, signOut, deleteAccount, appearance, setAppearance, scheme, dropoff, ride, requestRide, openAcceptedRide, cancelRide, contacts]
     );
 
     return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
