@@ -476,3 +476,29 @@ test('without a push app key the token is registered for the install-wide push s
     await service.registerDevice({ token: 'fcm-token', platform: 'android' });
     expect(sent[sent.length - 1].body).toEqual({ token: 'fcm-token', platform: 'android' });
 });
+
+test('driver fare offers use the rider token, preserve server totals and send only chosen direct payment', async () => {
+    const offer = {
+        id: 'proposal-1', origin: 'driver_initiated', status: 'pending', order_id: null,
+        fare_amount: 2500, customer_fee: 0, total: 2500, currency: 'BRL',
+        pickup: { latitude: -20.4, longitude: -42.9, label: 'Oratórios' },
+        dropoff: { latitude: -20.4, longitude: -42.8, label: 'Ponte Nova' },
+        expires_at: '2026-12-11T18:00:00Z', version: 1,
+    };
+    const { service, sent } = await signedIn({
+        'GET customers/fare-proposals': () => [200, { data: [offer] }],
+        'POST customers/fare-proposals/proposal-1/accept': () => [200, { ...offer, status: 'accepted', order_id: 'order_123' }],
+        'POST customers/fare-proposals/proposal-1/decline': () => [200, { ...offer, status: 'declined' }],
+    });
+
+    await expect(service.pendingFareProposals()).resolves.toEqual([offer]);
+    await expect(service.acceptFareProposal('proposal-1', 'pix_direct')).resolves.toMatchObject({ order_id: 'order_123', total: 2500 });
+    await expect(service.declineFareProposal('proposal-1')).resolves.toMatchObject({ status: 'declined' });
+    expect(sent.slice(1).map((call) => [call.method, call.url.split('/').slice(-2).join('/'), call.body?.payment_method])).toEqual([
+        ['GET', 'customers/fare-proposals', undefined],
+        ['POST', 'proposal-1/accept', 'pix_direct'],
+        ['POST', 'proposal-1/decline', undefined],
+    ]);
+    expect(sent.slice(1).every((call) => call.headers.get('Customer-Token') === 'rider-token')).toBe(true);
+    expect(sent[2].body).toEqual({ payment_method: 'pix_direct' });
+});
