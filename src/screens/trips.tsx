@@ -147,7 +147,7 @@ export function ReceiptScreen({ navigation, route }: NativeStackScreenProps<Root
     const { fare } = trip;
     // Fleet-Ops doesn't record how a trip was paid until M6, so don't claim anything until then.
     const totalLabel = tripsText(trip.paid === undefined ? 'total' : trip.paid ? 'totalPaid' : 'totalOwed');
-    const paidWith = !trip.payment ? undefined : tripsText(trip.payment === 'cash' ? 'paidCash' : trip.paid ? 'paidCard' : 'cardNotCompleted');
+    const paidWith = !trip.payment ? undefined : tripsText(trip.payment === 'cash' ? 'paidCash' : trip.payment === 'pix_direct' ? 'pixDirect' : trip.paid ? 'paidCard' : 'cardNotCompleted');
 
     const shareReceipt = async () => {
         const text = [
@@ -175,7 +175,7 @@ export function ReceiptScreen({ navigation, route }: NativeStackScreenProps<Root
                     <Lines lines={fare.lines} total={{ label: totalLabel, amount: fare.total }} />
                 </YStack>
                 <YStack>
-                    {paidWith ? <Row title={paidWith} icon={trip.payment === 'cash' ? 'cash' : 'card'} /> : null}
+                    {paidWith ? <Row title={paidWith} icon={trip.payment === 'card' ? 'card' : 'cash'} /> : null}
                     <Row title={trip.pickup.name} subtitle={tripsText('to', { dropoff: trip.dropoff.name })} icon='pin' last />
                 </YStack>
                 {note ? <Banner text={note.text} tone={note.tone} /> : null}
