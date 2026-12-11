@@ -370,6 +370,9 @@ export function createStubService(area?: SampleArea, locale: Locale = deviceLoca
         async activeRide() {
             return active && !active.canceled ? active.ride : undefined;
         },
+        async rideById(orderId) {
+            return active?.ride.id === orderId && !active.canceled ? active.ride : undefined;
+        },
         async cancelRide() {
             if (active) {
                 active.canceled = true;
