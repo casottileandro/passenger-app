@@ -1,4 +1,5 @@
 import { createFleetbaseService } from '../src/services/fleetbase';
+import { AddressNotFoundError } from '../src/services/errors';
 import { clearSession, readSession } from '../src/services/session';
 
 jest.mock('../src/services/location', () => ({ currentPosition: jest.fn(async () => ({ latitude: 1.28, longitude: 103.85 })) }));
@@ -233,7 +234,7 @@ test('saving a place finds the address, then stores it for this rider', async ()
 
 test('an address that cannot be found is not saved', async () => {
     const { service, sent } = await signedIn({ 'GET customers/geocode': () => [200, []] });
-    await expect(service.savePlace({ name: 'Gym', address: 'nowhere' })).rejects.toThrow("couldn't find that address");
+    await expect(service.savePlace({ name: 'Gym', address: 'nowhere' })).rejects.toBeInstanceOf(AddressNotFoundError);
     expect(sent.some((request) => request.method === 'POST' && request.url.endsWith('customers/places'))).toBe(false);
 });
 
