@@ -4,7 +4,7 @@ import { deviceLocale, fareLineText, sharedText } from '../i18n';
 import { AddressNotFoundError, NotConfiguredError, QuoteExpiredError } from './errors';
 import { currentPosition } from './location';
 import { clearSession, readSession, saveSession, type Session } from './session';
-import type { ChatMessage, Coordinate, Driver, FinalFare, Place, Profile, Quote, Ride, RideService, RideSettings, RideStatus, Trip } from './types';
+import type { ChatMessage, Coordinate, Driver, FinalFare, FareProposal, Place, Profile, Quote, Ride, RideService, RideSettings, RideStatus, Trip } from './types';
 
 type CustomerResource = { name?: string; phone?: string; email?: string | null; token?: string };
 
@@ -447,6 +447,20 @@ export function createFleetbaseService({ host, key, orderConfig = 'passenger', p
                     seats: quote.seating_capacity ?? undefined,
                     pickupMinutes: minutes(quote.pickup_eta),
                 })
+            );
+        },
+        async pendingFareProposals() {
+            const result = await asRider<{ data: FareProposal[] }>((api, options) => api.get('customers/fare-proposals', {}, options));
+            return result.data;
+        },
+        async acceptFareProposal(id, payment) {
+            return asRider<FareProposal>((api, options) =>
+                api.post(`customers/fare-proposals/${encodeURIComponent(id)}/accept`, { payment_method: payment }, options)
+            );
+        },
+        async declineFareProposal(id) {
+            return asRider<FareProposal>((api, options) =>
+                api.post(`customers/fare-proposals/${encodeURIComponent(id)}/decline`, {}, options)
             );
         },
         async requestRide({ pickup: from, dropoff: to, quote, payment }, onUpdate) {
