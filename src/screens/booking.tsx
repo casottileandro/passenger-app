@@ -83,8 +83,8 @@ export function HomeScreen({ navigation }: NativeStackScreenProps<RootStack, 'Ho
             setOffers((current) => current.filter((item) => item.id !== offer.id));
             await refreshOffers();
         } catch (cause) {
-            setOfferError(failureText(cause, bookingText('offerDecisionFailure')));
             await refreshOffers();
+            setOfferError(failureText(cause, bookingText('offerDecisionFailure')));
         } finally {
             setOfferBusy(false);
         }
