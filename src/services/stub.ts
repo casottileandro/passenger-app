@@ -344,6 +344,15 @@ export function createStubService(area?: SampleArea, locale: Locale = deviceLoca
         async quotes() {
             return world.quotes;
         },
+        async pendingFareProposals() {
+            return [];
+        },
+        async acceptFareProposal() {
+            throw new Error('Sample mode has no driver fare offers.');
+        },
+        async declineFareProposal() {
+            throw new Error('Sample mode has no driver fare offers.');
+        },
         async requestRide({ pickup, dropoff, quote, payment }, onUpdate) {
             const ride: Ride = {
                 id: `ride_${Date.now()}`,
