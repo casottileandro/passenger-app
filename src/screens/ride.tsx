@@ -183,6 +183,7 @@ export function PayScreen({ navigation }: NativeStackScreenProps<RootStack, 'Pay
     }
     const driverName = ride.driver?.name.split(' ')[0] ?? rideText('yourDriver');
     const cash = ride.payment === 'cash';
+    const directPix = ride.payment === 'pix_direct';
     const rate = () => navigation.reset({ index: 0, routes: [{ name: 'Rate' }] });
 
     const startCheckout = async () => {
@@ -220,7 +221,7 @@ export function PayScreen({ navigation }: NativeStackScreenProps<RootStack, 'Pay
     return (
         <Screen>
             <ScrollView contentContainerStyle={{ gap: 14 }}>
-                <T variant='title'>{stage === 'paid' ? rideText('thanks') : cash ? rideText('payCash', { name: driverName }) : rideText('tripComplete')}</T>
+                <T variant='title'>{stage === 'paid' ? rideText('thanks') : cash ? rideText('payCash', { name: driverName }) : directPix ? rideText('payPixDirect', { name: driverName }) : rideText('tripComplete')}</T>
                 <T testID='pay-fare' variant='glance' style={{ fontVariant: ['tabular-nums'] }}>{ride.fare.total}</T>
                 <Lines lines={ride.fare.lines} />
                 <T variant='secondary' tone='$sub'>{rideText('fareDetails', { estimate: ride.fare.estimate })}</T>
@@ -229,7 +230,7 @@ export function PayScreen({ navigation }: NativeStackScreenProps<RootStack, 'Pay
             </ScrollView>
             {stage === 'paid' ? <Button label={rideText('viewReceipt')} kind='second' onPress={() => navigation.navigate('Receipt', { tripId: ride.id })} /> : null}
             {stage === 'failed' ? <Button label={rideText('contactBrand', { brand: brand.name })} kind='second' onPress={() => navigation.navigate('Help')} /> : null}
-            {cash || stage === 'paid' ? (
+            {cash || directPix || stage === 'paid' ? (
                 <Button testID='pay-rate' label={rideText(cash ? 'paidRate' : 'rateRide')} onPress={rate} />
             ) : (
                 <Button label={rideText(stage === 'failed' ? 'tryAgain' : 'continuePayment')} onPress={startCheckout} />
