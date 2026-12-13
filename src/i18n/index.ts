@@ -55,6 +55,9 @@ const messages = {
             offerAccepted: 'Ride {order} confirmed with the assigned driver.',
             offerRefresh: 'Refresh offers',
             offerTotal: 'Total: {amount}',
+            previousOffer: 'Previous',
+            nextOffer: 'Next',
+            offerPosition: 'Offer {current} of {total}',
         },
         ride: {
             newDriver: 'New driver',
@@ -302,6 +305,9 @@ const messages = {
             offerAccepted: 'Corrida {order} confirmada com o motorista designado.',
             offerRefresh: 'Atualizar propostas',
             offerTotal: 'Total: {amount}',
+            previousOffer: 'Anterior',
+            nextOffer: 'Próxima',
+            offerPosition: 'Proposta {current} de {total}',
         },
         ride: {
             newDriver: 'Novo motorista',
