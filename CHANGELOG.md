@@ -44,3 +44,4 @@ Este arquivo registra as mudanças do aplicativo de passageiros feitas neste pro
 ## 13 de dezembro de 2026 — propostas pendentes
 
 - A tela inicial permite navegar entre todas as propostas de tarifa pendentes recebidas do servidor, com posição e controles acessíveis em português brasileiro e inglês. Aceite e recusa usam a proposta visível; ao desaparecer, a seleção volta para a primeira disponível. A entrega por notificação push e o teste integrado com FleetOps e Navigator ainda dependem de homologação.
+- Verificação local desta revisão: `yarn typecheck`, `yarn lint` (sem erros, 26 avisos preexistentes), 74 testes Jest e `yarn web:build` passaram. O workflow de Actions e builds nativos Android/iOS não foram executados nesta revisão.
