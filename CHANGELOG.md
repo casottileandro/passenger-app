@@ -40,3 +40,7 @@ Este arquivo registra as mudanças do aplicativo de passageiros feitas neste pro
 - Tratar mensagens vindas do servidor, textos técnicos de serviços e revisar a tradução do provedor real de pagamento.
 - Testar as telas no Android, iOS e navegador com os componentes renderizados.
 - Corrigir a chave de API da empresa incorporada ao aplicativo e validar as permissões efetivas no servidor.
+
+## 13 de dezembro de 2026 — propostas pendentes
+
+- A tela inicial permite navegar entre todas as propostas de tarifa pendentes recebidas do servidor, com posição e controles acessíveis em português brasileiro e inglês. Aceite e recusa usam a proposta visível; ao desaparecer, a seleção volta para a primeira disponível. A entrega por notificação push e o teste integrado com FleetOps e Navigator ainda dependem de homologação.
