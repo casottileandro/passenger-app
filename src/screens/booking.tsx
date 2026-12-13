@@ -47,9 +47,12 @@ export function HomeScreen({ navigation }: NativeStackScreenProps<RootStack, 'Ho
     const [saved, setSaved] = useState<Place[]>([]);
     const [error, setError] = useState<string>();
     const [offers, setOffers] = useState<FareProposal[]>([]);
+    const [selectedOfferId, setSelectedOfferId] = useState<string>();
     const [offerError, setOfferError] = useState<string>();
     const [offerBusy, setOfferBusy] = useState(false);
     const [acceptedOrder, setAcceptedOrder] = useState<string>();
+    const offerIndex = Math.max(0, offers.findIndex((offer) => offer.id === selectedOfferId));
+    const visibleOffer = offers[offerIndex];
 
     const refreshOffers = useCallback(async () => {
         try {
@@ -124,15 +127,26 @@ export function HomeScreen({ navigation }: NativeStackScreenProps<RootStack, 'Ho
                 {error ? <Banner tone='danger' text={error} /> : null}
                 {acceptedOrder ? <Banner tone='ok' text={bookingText('offerAccepted', { order: acceptedOrder })} /> : null}
                 {offerError ? <Banner tone='danger' text={offerError} /> : null}
-                {offers[0] ? (
+                {visibleOffer ? (
                     <Card gap={8}>
+                        {offers.length > 1 ? (
+                            <XStack justifyContent='space-between' alignItems='center'>
+                                <Pressable testID='offer-previous' accessibilityRole='button' accessibilityLabel={bookingText('previousOffer')} accessibilityState={{ disabled: offerIndex === 0 }} disabled={offerIndex === 0} onPress={() => setSelectedOfferId(offers[offerIndex - 1].id)}>
+                                    <T variant='secondary'>{bookingText('previousOffer')}</T>
+                                </Pressable>
+                                <T variant='caption'>{bookingText('offerPosition', { current: String(offerIndex + 1), total: String(offers.length) })}</T>
+                                <Pressable testID='offer-next' accessibilityRole='button' accessibilityLabel={bookingText('nextOffer')} accessibilityState={{ disabled: offerIndex === offers.length - 1 }} disabled={offerIndex === offers.length - 1} onPress={() => setSelectedOfferId(offers[offerIndex + 1].id)}>
+                                    <T variant='secondary'>{bookingText('nextOffer')}</T>
+                                </Pressable>
+                            </XStack>
+                        ) : null}
                         <T variant='strong'>{bookingText('offeredFare')}</T>
-                        <T variant='secondary'>{bookingText('offerRoute', { pickup: offers[0].pickup.label, dropoff: offers[0].dropoff.label })}</T>
-                        <T variant='title'>{bookingText('offerTotal', { amount: new Intl.NumberFormat(deviceLocale(), { style: 'currency', currency: 'BRL' }).format(offers[0].total / 100) })}</T>
-                        <T variant='caption' tone='$sub'>{bookingText('offerExpires', { time: new Date(offers[0].expires_at).toLocaleTimeString(deviceLocale(), { hour: '2-digit', minute: '2-digit' }) })}</T>
-                        <Button testID='offer-accept-pix' label={bookingText('offerPix')} onPress={() => decideOffer(offers[0], 'pix_direct')} disabled={offerBusy} />
-                        <Button testID='offer-accept-cash' label={bookingText('offerCash')} onPress={() => decideOffer(offers[0], 'cash')} disabled={offerBusy} />
-                        <Button testID='offer-decline' label={bookingText('offerDecline')} onPress={() => decideOffer(offers[0])} disabled={offerBusy} />
+                        <T variant='secondary'>{bookingText('offerRoute', { pickup: visibleOffer.pickup.label, dropoff: visibleOffer.dropoff.label })}</T>
+                        <T variant='title'>{bookingText('offerTotal', { amount: new Intl.NumberFormat(deviceLocale(), { style: 'currency', currency: 'BRL' }).format(visibleOffer.total / 100) })}</T>
+                        <T variant='caption' tone='$sub'>{bookingText('offerExpires', { time: new Date(visibleOffer.expires_at).toLocaleTimeString(deviceLocale(), { hour: '2-digit', minute: '2-digit' }) })}</T>
+                        <Button testID='offer-accept-pix' label={bookingText('offerPix')} onPress={() => decideOffer(visibleOffer, 'pix_direct')} disabled={offerBusy} />
+                        <Button testID='offer-accept-cash' label={bookingText('offerCash')} onPress={() => decideOffer(visibleOffer, 'cash')} disabled={offerBusy} />
+                        <Button testID='offer-decline' label={bookingText('offerDecline')} onPress={() => decideOffer(visibleOffer)} disabled={offerBusy} />
                     </Card>
                 ) : null}
                 <XStack gap={8}>
