@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { StyleSheet } from 'react-native';
 import MapView, { Marker, Polyline } from 'react-native-maps';
 import { useTheme, YStack } from 'tamagui';
+import { sharedText } from '../i18n';
 import type { Coordinate } from '../services/types';
 import { useApp } from '../state/AppContext';
 import { Icon } from '.';
@@ -55,17 +56,17 @@ export function RideMap({ center, pickup, dropoff, route, car, showRider, insets
                 </Marker>
             ) : null}
             {pickup ? (
-                <Marker coordinate={pickup} anchor={{ x: 0.5, y: 0.5 }} title='Pickup' tracksViewChanges={false}>
+                <Marker coordinate={pickup} anchor={{ x: 0.5, y: 0.5 }} title={sharedText('pickup')} tracksViewChanges={false}>
                     <YStack width={22} height={22} borderRadius={11} backgroundColor='$surface' borderWidth={5} borderColor='$route' />
                 </Marker>
             ) : null}
             {dropoff ? (
-                <Marker coordinate={dropoff} anchor={{ x: 0.5, y: 0.5 }} title='Dropoff' tracksViewChanges={false}>
+                <Marker coordinate={dropoff} anchor={{ x: 0.5, y: 0.5 }} title={sharedText('dropoff')} tracksViewChanges={false}>
                     <YStack width={22} height={22} borderRadius={11} backgroundColor='$route' borderWidth={3} borderColor='$surface' />
                 </Marker>
             ) : null}
             {car ? (
-                <Marker coordinate={car} anchor={{ x: 0.5, y: 0.5 }} title='Your driver' tracksViewChanges={false}>
+                <Marker coordinate={car} anchor={{ x: 0.5, y: 0.5 }} title={sharedText('yourDriver')} tracksViewChanges={false}>
                     <YStack width={38} height={38} borderRadius={19} backgroundColor='$accent' borderWidth={3} borderColor='$surface' alignItems='center' justifyContent='center'>
                         <Icon name='car' size={20} color={theme.on.val} />
                     </YStack>

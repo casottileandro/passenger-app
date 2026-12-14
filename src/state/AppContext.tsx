@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useColorScheme } from 'react-native';
 import { branding } from '../branding';
+import { navigationRef } from '../navigationRef';
 import type { Appearance } from '../branding/schema';
 import { createService, sampleMode } from '../services';
 import { startPush } from '../services/push';
@@ -29,7 +30,11 @@ type AppState = {
     dropoff?: Place;
     setDropoff: (place: Place) => void;
     ride?: Ride;
+    /** Incremented when a fare proposal push arrives, so the Home list refreshes. */
+    offerNotice: number;
+    offerToShow?: string;
     requestRide: (args: { pickup: Place; quote: Quote; payment: PaymentMethod }) => Promise<void>;
+    openAcceptedRide: (orderId: string) => Promise<boolean>;
     cancelRide: () => Promise<void>;
     clearRide: () => void;
     /** Emergency and support contacts: the operator's settings, else the brand's. */
@@ -45,6 +50,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const [appearance, setAppearanceState] = useState<Appearance>(branding.appearance.defaultScheme);
     const [dropoff, setDropoff] = useState<Place>();
     const [ride, setRide] = useState<Ride>();
+    const [offerNotice, setOfferNotice] = useState(0);
+    const [offerToShow, setOfferToShow] = useState<string>();
     const [settings, setSettings] = useState<RideSettings>({});
 
     const signedIn = Boolean(profile);
@@ -69,11 +76,25 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             onToken: (device) => {
                 service.registerDevice(device).catch(() => {});
             },
-            onOpen: () => {
+            onOpen: (data) => {
+                if (data.type === 'fare_proposal') {
+                    setOfferToShow(typeof data.id === 'string' ? data.id : undefined);
+                    setOfferNotice((current) => current + 1);
+                    if (navigationRef.isReady()) {
+                        navigationRef.navigate('Home');
+                    }
+                    return;
+                }
                 service
                     .activeRide(setRide)
                     .then((active) => active && setRide(active))
                     .catch(() => {});
+            },
+            onReceive: (data) => {
+                if (data.type === 'fare_proposal') {
+                    setOfferToShow(typeof data.id === 'string' ? data.id : undefined);
+                    setOfferNotice((current) => current + 1);
+                }
             },
         });
     }, [signedIn]);
@@ -147,6 +168,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         [dropoff]
     );
 
+    const openAcceptedRide = useCallback(async (orderId: string) => {
+        const confirmed = await service.rideById(orderId, setRide);
+        if (confirmed) {
+            setRide(confirmed);
+        }
+        return Boolean(confirmed);
+    }, []);
+
     const cancelRide = useCallback(async () => {
         if (ride) {
             await service.cancelRide(ride.id);
@@ -171,12 +200,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             dropoff,
             setDropoff,
             ride,
+            offerNotice,
+            offerToShow,
             requestRide,
+            openAcceptedRide,
             cancelRide,
             clearRide: () => setRide(undefined),
             contacts,
         }),
-        [ready, profile, signIn, updateProfile, signOut, deleteAccount, appearance, setAppearance, scheme, dropoff, ride, requestRide, cancelRide, contacts]
+        [ready, profile, signIn, updateProfile, signOut, deleteAccount, appearance, setAppearance, scheme, dropoff, ride, offerNotice, offerToShow, requestRide, openAcceptedRide, cancelRide, contacts]
     );
 
     return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

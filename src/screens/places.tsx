@@ -3,6 +3,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import React, { useCallback, useEffect, useState } from 'react';
 import { KeyboardAvoidingView, ScrollView } from 'react-native';
 import { YStack } from 'tamagui';
+import { placesText, savedPlaceText } from '../i18n';
 import type { RootStack } from '../navigation';
 import { failureText } from '../services/errors';
 import type { Place } from '../services/types';
@@ -23,24 +24,24 @@ export function PlacesScreen({ navigation }: NativeStackScreenProps<RootStack, '
 
     return (
         <Screen>
-            <Header title='Saved places' onBack={navigation.goBack} />
-            {failed ? <Banner tone='danger' text="We couldn't load your places. Check your connection and try again." /> : null}
+            <Header title={placesText('title')} onBack={navigation.goBack} />
+            {failed ? <Banner tone='danger' text={placesText('loadFailure')} /> : null}
             <ScrollView style={{ flex: 1 }}>
-                {places?.length === 0 ? <T tone='$sub'>Save the places you go most, so booking takes one tap.</T> : null}
+                {places?.length === 0 ? <T tone='$sub'>{placesText('emptyDetails')}</T> : null}
                 {places?.map((place, index) => (
                     <Row
                         testID='saved-place'
                         key={place.id}
-                        title={place.name}
+                        title={savedPlaceText(place.name, place.saved)}
                         subtitle={place.detail}
                         icon={place.saved === 'home' ? 'home' : place.saved === 'work' ? 'work' : 'pin'}
-                        trailing='Edit'
+                        trailing={placesText('edit')}
                         last={index === places.length - 1}
                         onPress={() => navigation.navigate('EditPlace', { placeId: place.id })}
                     />
                 ))}
             </ScrollView>
-            <Button label='Add a place' kind='second' onPress={() => navigation.navigate('EditPlace', {})} />
+            <Button label={placesText('addPlace')} kind='second' onPress={() => navigation.navigate('EditPlace', {})} />
         </Screen>
     );
 }
@@ -79,18 +80,18 @@ export function EditPlaceScreen({ navigation, route }: NativeStackScreenProps<Ro
     return (
         <KeyboardAvoidingView style={{ flex: 1 }} behavior='padding'>
             <Screen>
-                <Header title={placeId ? 'Edit place' : 'Add a place'} onBack={navigation.goBack} />
-                <Field label='Name' value={name} onChangeText={setName} placeholder='Gym' />
-                <Field label='Address' value={address} onChangeText={setAddress} placeholder='7 Mill Lane' />
+                <Header title={placesText(placeId ? 'editPlace' : 'addPlace')} onBack={navigation.goBack} />
+                <Field label={placesText('name')} value={name} onChangeText={setName} placeholder={placesText('nameExample')} />
+                <Field label={placesText('address')} value={address} onChangeText={setAddress} placeholder={placesText('addressExample')} />
                 {error ? <Banner tone='danger' text={error} /> : null}
                 <YStack flex={1} />
                 <Button
-                    label='Save'
+                    label={placesText('save')}
                     loading={busy}
                     disabled={!name.trim() || !address.trim()}
-                    onPress={() => attempt(() => service.savePlace({ id: placeId, name: name.trim(), address: address.trim() }), "We couldn't save this place. Try again.")}
+                    onPress={() => attempt(() => service.savePlace({ id: placeId, name: name.trim(), address: address.trim() }), placesText('saveFailure'))}
                 />
-                {placeId ? <Button label='Delete place' kind='danger' disabled={busy} onPress={() => attempt(() => service.deletePlace(placeId), "We couldn't delete this place. Try again.")} /> : null}
+                {placeId ? <Button label={placesText('delete')} kind='danger' disabled={busy} onPress={() => attempt(() => service.deletePlace(placeId), placesText('deleteFailure'))} /> : null}
             </Screen>
         </KeyboardAvoidingView>
     );

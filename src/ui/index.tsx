@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, TextInput, type TextInputProps } from 're
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { fontFace, branding } from '../branding';
+import { sharedText } from '../i18n';
 import { Text, useTheme, XStack, YStack, type TextProps, type YStackProps } from 'tamagui';
 
 export const icons = {
@@ -157,7 +158,7 @@ export function Header({ title, onBack }: { title: string; onBack: () => void })
     return (
         <>
             <XStack>
-                <RoundButton icon='back' label='Back' onPress={onBack} testID='back' />
+                <RoundButton icon='back' label={sharedText('back')} onPress={onBack} testID='back' />
             </XStack>
             <T variant='title'>{title}</T>
         </>
@@ -205,7 +206,7 @@ export function Plate({ label, plate, detail, size = 44 }: { label: string; plat
 
 export function Avatar({ initials, size = 60 }: { initials: string; size?: number }) {
     return (
-        <YStack accessibilityLabel='Driver photo' width={size} height={size} borderRadius={size / 2} backgroundColor='$tint' alignItems='center' justifyContent='center'>
+        <YStack accessibilityLabel={sharedText('driverPhoto')} width={size} height={size} borderRadius={size / 2} backgroundColor='$tint' alignItems='center' justifyContent='center'>
             <T fontSize={size / 3} lineHeight={size / 2} fontWeight='700' tone='$ink'>{initials}</T>
         </YStack>
     );

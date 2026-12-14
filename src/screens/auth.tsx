@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { KeyboardAvoidingView } from 'react-native';
 import { YStack } from 'tamagui';
 import { BrandLogo } from '../branding/BrandLogo';
+import { authText } from '../i18n';
 import { failureText } from '../services/errors';
 import { useApp } from '../state/AppContext';
 import { Banner, Button, Field, Screen, T } from '../ui';
@@ -24,7 +25,7 @@ export function SignInScreen() {
             await service.requestCode(phone);
             setCodeSent(true);
         } catch (cause) {
-            setError(failureText(cause, "We couldn't send a code. Check the number and try again."));
+            setError(failureText(cause, authText('sendCodeFailure')));
         } finally {
             setBusy(false);
         }
@@ -42,7 +43,7 @@ export function SignInScreen() {
             }
         } catch (cause) {
             // The API answers 400 for a wrong code. Anything else is the network or the server.
-            setError((cause as { status?: number }).status === 400 ? "That code isn't right. Check it and try again." : failureText(cause, "We couldn't check your code. Try again."));
+            setError((cause as { status?: number }).status === 400 ? authText('invalidCode') : failureText(cause, authText('verifyFailure')));
         } finally {
             setBusy(false);
         }
@@ -54,26 +55,26 @@ export function SignInScreen() {
                 <BrandLogo />
                 {codeSent ? (
                     <>
-                        <T variant='display'>{newRider ? "What's your name?" : 'Enter your code'}</T>
+                        <T variant='display'>{newRider ? authText('nameQuestion') : authText('enterCode')}</T>
                         {newRider ? (
-                            <Field testID='rider-name' label='Your name' value={name} onChangeText={setName} textContentType='name' autoCorrect={false} autoFocus />
+                            <Field testID='rider-name' label={authText('yourName')} value={name} onChangeText={setName} textContentType='name' autoCorrect={false} autoFocus />
                         ) : (
                             <>
-                                <T tone='$sub'>Sent to {phone}</T>
-                                <Field testID='code-input' label='Verification code' value={code} onChangeText={setCode} keyboardType='number-pad' placeholder='6 digits' textContentType='oneTimeCode' autoFocus />
+                                <T tone='$sub'>{authText('sentTo', { phone })}</T>
+                                <Field testID='code-input' label={authText('verificationCode')} value={code} onChangeText={setCode} keyboardType='number-pad' placeholder={authText('codePlaceholder')} textContentType='oneTimeCode' autoFocus />
                             </>
                         )}
                     </>
                 ) : (
                     <>
-                        <T variant='display'>Get a ride in minutes</T>
-                        <T tone='$sub'>Enter your phone number and we'll text you a code.</T>
-                        <Field testID='phone-number' label='Phone number' value={phone} onChangeText={setPhone} keyboardType='phone-pad' placeholder='+1 555 0142' textContentType='telephoneNumber' />
+                        <T variant='display'>{authText('headline')}</T>
+                        <T tone='$sub'>{authText('instruction')}</T>
+                        <Field testID='phone-number' label={authText('phoneNumber')} value={phone} onChangeText={setPhone} keyboardType='phone-pad' placeholder={authText('phonePlaceholder')} textContentType='telephoneNumber' />
                     </>
                 )}
                 {error ? <Banner text={error} tone='danger' /> : null}
                 <YStack flex={1} />
-                {codeSent ? <Button testID='verify-code-submit' label={newRider ? 'Continue' : 'Verify'} onPress={verify} loading={busy} disabled={code.length < 4 || (newRider && !name.trim())} /> : <Button testID='sign-in-send-code' label='Continue' onPress={sendCode} loading={busy} disabled={phone.length < 5} />}
+                {codeSent ? <Button testID='verify-code-submit' label={newRider ? authText('continue') : authText('verify')} onPress={verify} loading={busy} disabled={code.length < 4 || (newRider && !name.trim())} /> : <Button testID='sign-in-send-code' label={authText('continue')} onPress={sendCode} loading={busy} disabled={phone.length < 5} />}
             </Screen>
         </KeyboardAvoidingView>
     );

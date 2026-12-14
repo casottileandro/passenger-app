@@ -1,15 +1,16 @@
 import type { SampleArea } from '../preview/host';
+import { deviceLocale, placesText, sampleText, sharedText, type Locale, type SampleMessage } from '../i18n';
 import type { ChatMessage, Coordinate, Driver, FinalFare, Place, Profile, Quote, Ride, RideService, Trip } from './types';
 
 /** Where the sample places are when nobody says: the centre of the area the app was first built around. */
 const DEFAULT_CENTER: Coordinate = { latitude: 1.2847, longitude: 103.8511 };
 
 /** Each sample place, as an offset from the pickup, so the same journey works in any city. */
-const PLACE_OFFSETS: Array<Omit<Place, 'location'> & { offset: Coordinate }> = [
-    { id: 'station', name: 'Central Station', detail: 'Station Square', offset: { latitude: 0.0158, longitude: 0.0048 } },
-    { id: 'market', name: 'Riverside Market', detail: '2 Riverside Walk', offset: { latitude: 0.0059, longitude: -0.0046 } },
-    { id: 'home', name: 'Home', detail: 'Linden Close', offset: { latitude: 0.0201, longitude: -0.0193 }, saved: 'home' },
-    { id: 'work', name: 'Work', detail: 'Quay Road', offset: { latitude: -0.0058, longitude: 0.0025 }, saved: 'work' },
+const PLACE_OFFSETS: Array<{ id: string; name: SampleMessage | 'home' | 'work'; detail: SampleMessage; saved?: Place['saved']; offset: Coordinate }> = [
+    { id: 'station', name: 'station', detail: 'stationDetail', offset: { latitude: 0.0158, longitude: 0.0048 } },
+    { id: 'market', name: 'market', detail: 'marketDetail', offset: { latitude: 0.0059, longitude: -0.0046 } },
+    { id: 'home', name: 'home', detail: 'homeDetail', offset: { latitude: 0.0201, longitude: -0.0193 }, saved: 'home' },
+    { id: 'work', name: 'work', detail: 'workDetail', offset: { latitude: -0.0058, longitude: 0.0025 }, saved: 'work' },
 ];
 
 /**
@@ -45,17 +46,18 @@ const CURRENCY_SCALE: Record<string, number> = {
 };
 
 /** Formats a sample amount, given in dollars, in the area's currency. */
-export function sampleMoney(dollars: number, currency?: string): string {
-    if (!currency) {
+export function sampleMoney(dollars: number, currency?: string, locale: Locale = 'en'): string {
+    if (!currency && locale === 'en') {
         return `$${dollars.toFixed(2)}`;
     }
+    currency ??= 'USD';
     const scale = CURRENCY_SCALE[currency] ?? 1;
     const amount = dollars * scale;
     // Currencies worth much less than a dollar are written without cents, rounded like real fares.
     // Set here, not left to Intl: its digits differ between ICU versions.
     const whole = scale >= 20;
     try {
-        const format = new Intl.NumberFormat('en', {
+        const format = new Intl.NumberFormat(locale === 'pt-BR' ? 'pt-BR' : 'en', {
             style: 'currency',
             currency,
             currencyDisplay: 'narrowSymbol',
@@ -70,11 +72,13 @@ export function sampleMoney(dollars: number, currency?: string): string {
 }
 
 /** The sample places, fares and trips, around a centre and in a currency. */
-export function sampleWorld({ center = DEFAULT_CENTER, currency }: SampleArea = {}) {
-    const money = (dollars: number) => sampleMoney(dollars, currency);
-    const pickup: Place = { id: 'pickup', name: '18 Harbour Street', detail: 'Current location', location: center };
-    const places: Place[] = PLACE_OFFSETS.map(({ offset, ...place }) => ({
+export function sampleWorld({ center = DEFAULT_CENTER, currency }: SampleArea = {}, locale: Locale = deviceLocale()) {
+    const money = (dollars: number) => sampleMoney(dollars, currency, locale);
+    const pickup: Place = { id: 'pickup', name: sampleText('pickupAddress', {}, locale), detail: sharedText('currentLocation', {}, locale), location: center };
+    const places: Place[] = PLACE_OFFSETS.map(({ offset, name, detail, ...place }) => ({
         ...place,
+        name: name === 'home' || name === 'work' ? placesText(name, {}, locale) : sampleText(name, {}, locale),
+        detail: sampleText(detail, {}, locale),
         location: { latitude: center.latitude + offset.latitude, longitude: center.longitude + offset.longitude },
     }));
     const quotes: Quote[] = [
@@ -85,18 +89,18 @@ export function sampleWorld({ center = DEFAULT_CENTER, currency }: SampleArea = 
         total: money(15.54),
         estimate: money(14.2),
         lines: [
-            { label: 'Base fare', amount: money(3) },
-            { label: 'Distance · 6.7 km', amount: money(8.04) },
-            { label: 'Time · 15 min', amount: money(4.5) },
+            { label: sampleText('baseFare', {}, locale), amount: money(3) },
+            { label: `${sampleText('distance', {}, locale)} · ${locale === 'pt-BR' ? '6,7' : '6.7'} km`, amount: money(8.04) },
+            { label: `${sampleText('time', {}, locale)} · 15 min`, amount: money(4.5) },
         ],
     };
     const sampleFare = (total: number, base: number, distance: number, time: number): FinalFare => ({
         total: money(total),
         estimate: money(total),
         lines: [
-            { label: 'Base fare', amount: money(base) },
-            { label: 'Distance', amount: money(distance) },
-            { label: 'Time', amount: money(time) },
+            { label: sampleText('baseFare', {}, locale), amount: money(base) },
+            { label: sampleText('distance', {}, locale), amount: money(distance) },
+            { label: sampleText('time', {}, locale), amount: money(time) },
         ],
     });
     const trips = (): Trip[] => {
@@ -112,32 +116,29 @@ export function sampleWorld({ center = DEFAULT_CENTER, currency }: SampleArea = 
                 route: routeBetween(pickup.location, dropoff.location),
                 payment: 'cash',
                 paid: !!tripFare,
-                driver: tripFare ? DRIVER : undefined,
+                driver: tripFare ? sampleDriver(locale) : undefined,
                 fare: tripFare,
                 summary,
             };
         };
         return [
-            trip('trip_3', 'market', 3, 'Economy', sampleFare(9.8, 3, 4.2, 2.6), '3.5 km · 9 min'),
-            trip('trip_2', 'home', 8, 'XL', sampleFare(21.1, 4, 11.6, 5.5), '8.3 km · 18 min'),
+            trip('trip_3', 'market', 3, 'Economy', sampleFare(9.8, 3, 4.2, 2.6), `${locale === 'pt-BR' ? '3,5' : '3.5'} km · 9 min`),
+            trip('trip_2', 'home', 8, 'XL', sampleFare(21.1, 4, 11.6, 5.5), `${locale === 'pt-BR' ? '8,3' : '8.3'} km · 18 min`),
             trip('trip_1', 'work', 13, 'Economy'),
         ];
     };
     return { pickup, places, quotes, fare, trips };
 }
 
-const DRIVER: Driver = { name: 'Amara N.', initials: 'AN', rating: 4.9, vehicle: 'Silver Toyota Prius', plate: 'KTX 4821' };
-
-const FARE_SUMMARY = '6.7 km · 15 min';
+const sampleDriver = (locale: Locale): Driver => ({ name: 'Amara N.', initials: 'AN', rating: 4.9, vehicle: sampleText('silverCar', {}, locale), plate: 'KTX 4821' });
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-const DRIVER_REPLY = 'Thanks, see you soon.';
 const REPLY_MS = 1500;
 
 /** Stands in for the provider's hosted page. It takes no card details, so nothing real can be entered. */
-const sampleCheckout = (total: string) => `<!doctype html>
-<html>
+const sampleCheckout = (total: string, locale: Locale) => `<!doctype html>
+<html lang="${locale}">
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
@@ -150,10 +151,10 @@ button { display: block; width: 100%; height: 52px; margin-bottom: 12px; border:
 </style>
 </head>
 <body>
-<h1>Sample checkout</h1>
-<p>This page stands in for your payment provider. No card is charged.</p>
-<button id="pay">Pay ${total}</button>
-<button id="decline">Decline this payment</button>
+<h1>${sampleText('checkoutTitle', {}, locale)}</h1>
+<p>${sampleText('checkoutDetails', {}, locale)}</p>
+<button id="pay">${sampleText('pay', { total }, locale)}</button>
+<button id="decline">${sampleText('decline', {}, locale)}</button>
 <script>
 function report(result) {
     if (window.ReactNativeWebView) {
@@ -193,8 +194,9 @@ const along = (points: Coordinate[], t: number): Coordinate => {
 type Active = { ride: Ride; timers: ReturnType<typeof setTimeout>[]; canceled: boolean };
 
 /** Sample data and a simulated driver, so the whole journey runs with no backend. */
-export function createStubService(area?: SampleArea): RideService {
-    const world = sampleWorld(area);
+export function createStubService(area?: SampleArea, locale: Locale = deviceLocale()): RideService {
+    const world = sampleWorld(area, locale);
+    const driver = sampleDriver(locale);
     const PICKUP = world.pickup;
     const FARE = world.fare;
     let active: Active | undefined;
@@ -224,7 +226,7 @@ export function createStubService(area?: SampleArea): RideService {
                 paid: status === 'completed' && ride.payment === 'cash',
                 driver: ride.driver,
                 fare: status === 'completed' ? ride.fare : undefined,
-                summary: status === 'completed' ? FARE_SUMMARY : undefined,
+                summary: status === 'completed' ? `${locale === 'pt-BR' ? '6,7' : '6.7'} km · 15 min` : undefined,
             },
             ...trips,
         ];
@@ -249,7 +251,7 @@ export function createStubService(area?: SampleArea): RideService {
         if (
             !update({
                 status: 'driver_en_route',
-                driver: DRIVER,
+                driver,
                 route: approach,
                 carPosition: start,
                 etaMinutes: (current.ride.quote.pickupMinutes ?? 3) + 1,
@@ -342,6 +344,15 @@ export function createStubService(area?: SampleArea): RideService {
         async quotes() {
             return world.quotes;
         },
+        async pendingFareProposals() {
+            return [];
+        },
+        async acceptFareProposal() {
+            throw new Error('Sample mode has no driver fare offers.');
+        },
+        async declineFareProposal() {
+            throw new Error('Sample mode has no driver fare offers.');
+        },
         async requestRide({ pickup, dropoff, quote, payment }, onUpdate) {
             const ride: Ride = {
                 id: `ride_${Date.now()}`,
@@ -358,6 +369,9 @@ export function createStubService(area?: SampleArea): RideService {
         },
         async activeRide() {
             return active && !active.canceled ? active.ride : undefined;
+        },
+        async rideById(orderId) {
+            return active?.ride.id === orderId && !active.canceled ? active.ride : undefined;
         },
         async cancelRide() {
             if (active) {
@@ -380,10 +394,10 @@ export function createStubService(area?: SampleArea): RideService {
         },
         async sendMessage(rideId, text) {
             addMessage(rideId, 'rider', text);
-            setTimeout(() => addMessage(rideId, 'driver', DRIVER_REPLY), REPLY_MS);
+            setTimeout(() => addMessage(rideId, 'driver', sampleText('driverReply', {}, locale)), REPLY_MS);
         },
         async createCheckout() {
-            return { html: sampleCheckout(active?.ride.fare?.total ?? FARE.total) };
+            return { html: sampleCheckout(active?.ride.fare?.total ?? FARE.total, locale) };
         },
         async confirmPayment(rideId, reported) {
             if (reported === 'paid') {

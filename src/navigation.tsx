@@ -7,6 +7,7 @@ import { screenSlot } from './extensions/screens/screen-slot';
 import { showSampleBanner } from './services';
 import { SampleDataBanner } from './ui/SampleDataBanner';
 import { useApp } from './state/AppContext';
+import { navigationRef } from './navigationRef';
 
 export type RootStack = {
     SignIn: undefined;
@@ -37,7 +38,7 @@ export function Navigation() {
     }
     return (
         <AppRegistryProvider>
-        <NavigationContainer theme={scheme === 'dark' ? DarkTheme : DefaultTheme} documentTitle={{ formatter: () => branding.name }}>
+        <NavigationContainer ref={navigationRef} theme={scheme === 'dark' ? DarkTheme : DefaultTheme} documentTitle={{ formatter: () => branding.name }}>
             <Stack.Navigator screenOptions={{ headerShown: false }}>
                 {profile ? (
                     <>
