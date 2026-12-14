@@ -33,7 +33,7 @@ const ClassCard = componentSlot('booking.classCard', function DefaultClassCard({
 
 /** R7. */
 export function HomeScreen({ navigation }: NativeStackScreenProps<RootStack, 'Home'>) {
-    const { service, profile, setDropoff, ride, openAcceptedRide } = useApp();
+    const { service, profile, setDropoff, ride, openAcceptedRide, offerNotice, offerToShow } = useApp();
     const theme = useTheme();
     const [pickup, setPickup] = useState<Place>();
 
@@ -63,6 +63,15 @@ export function HomeScreen({ navigation }: NativeStackScreenProps<RootStack, 'Ho
             setOfferError(failureText(cause, bookingText('offerFailure')));
         }
     }, [service]);
+
+    useEffect(() => {
+        if (offerNotice > 0) {
+            if (offerToShow) {
+                setSelectedOfferId(offerToShow);
+            }
+            refreshOffers();
+        }
+    }, [offerNotice, offerToShow, refreshOffers]);
 
     useFocusEffect(
         useCallback(() => {
