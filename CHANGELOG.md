@@ -45,3 +45,8 @@ Este arquivo registra as mudanças do aplicativo de passageiros feitas neste pro
 
 - A tela inicial permite navegar entre todas as propostas de tarifa pendentes recebidas do servidor, com posição e controles acessíveis em português brasileiro e inglês. Aceite e recusa usam a proposta visível; ao desaparecer, a seleção volta para a primeira disponível. A entrega por notificação push e o teste integrado com FleetOps e Navigator ainda dependem de homologação.
 - Verificação local desta revisão: `yarn typecheck`, `yarn lint` (sem erros, 26 avisos preexistentes), 74 testes Jest e `yarn web:build` passaram. O workflow de Actions e builds nativos Android/iOS não foram executados nesta revisão.
+
+## 14 de dezembro de 2026 — aviso de nova proposta
+
+- Ao tocar a notificação de nova proposta, o aplicativo abre a tela inicial, consulta as propostas pendentes e seleciona a proposta indicada pelo aviso. Quando o aplicativo está aberto, a lista é atualizada ao receber o aviso.
+- O aviso contém apenas o tipo e o identificador da proposta; valor, percurso e validade continuam vindo da API autenticada. Entrega real por APNs/FCM e abertura em Android/iOS ainda requerem teste com aparelhos e credenciais configuradas.
