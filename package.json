@@ -73,6 +73,11 @@
     },
     "packageManager": "yarn@3.6.4",
     "resolutions": {
-        "react-native-notifications@^5.1.0": "patch:react-native-notifications@npm%3A5.1.0#./.yarn/patches/react-native-notifications-npm-5.1.0-dexoptions.patch"
+        "react-native-notifications@^5.1.0": "patch:react-native-notifications@npm%3A5.1.0#./.yarn/patches/react-native-notifications-npm-5.1.0-dexoptions.patch",
+        "cross-spawn": "7.1.1",
+        "http-proxy-middleware": "2.0.12",
+        "tar": "8.0.2",
+        "websocket-driver": "0.8.3",
+        "ws@^8.18.0": "8.23.0"
     }
 }
