@@ -50,3 +50,8 @@ Este arquivo registra as mudanças do aplicativo de passageiros feitas neste pro
 
 - Ao tocar a notificação de nova proposta, o aplicativo abre a tela inicial, consulta as propostas pendentes e seleciona a proposta indicada pelo aviso. Quando o aplicativo está aberto, a lista é atualizada ao receber o aviso.
 - O aviso contém apenas o tipo e o identificador da proposta; valor, percurso e validade continuam vindo da API autenticada. Entrega real por APNs/FCM e abertura em Android/iOS ainda requerem teste com aparelhos e credenciais configuradas.
+
+## 14 de dezembro de 2026 — auditoria de dependências no fork
+
+- O check de segurança usa auditoria Yarn para dependências diretas e transitivas no fork, pois a API de Dependency Review do GitHub responde 403 em forks. Em repositórios não derivados, mantém a revisão de diferenças do GitHub.
+- Atualizadas versões indiretas de `cross-spawn`, `http-proxy-middleware`, `tar`, `websocket-driver` e `ws` identificadas com alertas altos. A auditoria local não apontou alertas altos após a atualização.
