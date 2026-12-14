@@ -13,14 +13,28 @@ concurrency:
 
 jobs:
     dependency-review:
-        # A private repository needs GitHub Advanced Security for this, so it runs once
-        # the repository is public.
         if: ${{ !github.event.repository.private }}
         runs-on: ubuntu-latest
         steps:
             - name: Checkout repository
               uses: actions/checkout@v6
+            # GitHub's dependency-review API returns 403 for forks, even when public.
+            - name: Setup Node.js for fork audit
+              if: ${{ github.event.repository.fork }}
+              uses: actions/setup-node@v6
+              with:
+                  node-version-file: .nvmrc
+            - name: Enable Corepack for fork audit
+              if: ${{ github.event.repository.fork }}
+              run: corepack enable
+            - name: Install dependencies for fork audit
+              if: ${{ github.event.repository.fork }}
+              run: yarn install --immutable
+            - name: Audit direct and transitive dependencies
+              if: ${{ github.event.repository.fork }}
+              run: yarn npm audit --recursive --severity high
             - name: Review dependency changes
+              if: ${{ !github.event.repository.fork }}
               uses: actions/dependency-review-action@v5
               with:
                   fail-on-severity: high
